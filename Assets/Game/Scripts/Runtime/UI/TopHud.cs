@@ -20,6 +20,7 @@ namespace BouncyUFO
         private PixelNumber goldNumber;
         private PixelNumber diamondNumber;
         private SquashStretch gemBounce;
+        private SpriteRenderer[] shardPips;
         private TextMeshPro waveText;
         private TextMeshPro banner;
         private float bannerTimer;
@@ -54,11 +55,23 @@ namespace BouncyUFO
             diamondNumber.Configure(PixelNumber.Align.Left, new Color(0.8f, 0.95f, 1f));
             diamondNumber.SetValue(0);
 
+            // 다이아 조각: 다이아 아래 작은 점 5개(모인 만큼 밝게, 5개 모이면 다이아 1개)
+            float pp = assets.pixelSprite.bounds.size.x;
+            shardPips = new SpriteRenderer[RunStats.ShardsPerDiamond];
+            for (int i = 0; i < shardPips.Length; i++)
+            {
+                var pip = assets.CreateSprite("ShardPip", assets.pixelSprite, SortOrder.Hud + 5, transform);
+                pip.transform.localScale = new Vector3(config.PixelsToUnits(2f) / pp, config.PixelsToUnits(2f) / pp, 1f);
+                pip.transform.position = new Vector3(PlayArea.Left + pad + config.PixelsToUnits(1f + i * 3f), y2 - config.PixelsToUnits(6f), 0f);
+                shardPips[i] = pip;
+            }
+            OnShardsChanged(0);
+
             waveText = GameText.Create("Wave", transform, GameText.Style.Body, SortOrder.Hud + 5, TextAlignmentOptions.MidlineRight, 60f);
             waveText.color = new Color(0.75f, 0.85f, 1f);
             // 오른쪽 끝은 일시정지 버튼(오른쪽 끝에서 16픽셀) 왼쪽에 맞춘다
             waveText.transform.position = new Vector3(PlayArea.Right - config.PixelsToUnits(20f + 30f), y, 0f);
-            GameText.SetPlain(waveText, SceneFlow.IsTutorial ? "TUTORIAL" : "WAVE 0");
+            GameText.SetPlain(waveText, SceneFlow.IsTutorial ? "TUTORIAL" : Stages.Label(SceneFlow.Round));
 
             banner = GameText.Create("WaveBanner", transform, GameText.Style.Title, SortOrder.Hud + 8, TextAlignmentOptions.Center, 0f, false, 2);
             banner.color = new Color(1f, 0.9f, 0.45f);
@@ -77,8 +90,13 @@ namespace BouncyUFO
                 session.Stats.GoldChanged += OnGoldChanged;
                 session.Stats.ScoreChanged += OnScoreChanged;
                 session.Stats.DiamondsChanged += OnDiamondsChanged;
+                session.Stats.ShardsChanged += OnShardsChanged;
             }
-            if (waves != null) waves.WaveStarted += OnWaveStarted;
+            if (waves != null)
+            {
+                waves.WaveStarted += OnWaveStarted;
+                waves.BonusStarted += OnBonusStarted;
+            }
         }
 
         private void OnDestroy()
@@ -89,8 +107,13 @@ namespace BouncyUFO
                 session.Stats.GoldChanged -= OnGoldChanged;
                 session.Stats.ScoreChanged -= OnScoreChanged;
                 session.Stats.DiamondsChanged -= OnDiamondsChanged;
+                session.Stats.ShardsChanged -= OnShardsChanged;
             }
-            if (waves != null) waves.WaveStarted -= OnWaveStarted;
+            if (waves != null)
+            {
+                waves.WaveStarted -= OnWaveStarted;
+                waves.BonusStarted -= OnBonusStarted;
+            }
         }
 
         private void OnGoldChanged(int total)
@@ -105,16 +128,47 @@ namespace BouncyUFO
             gemBounce.Punch(0.35f);
         }
 
+        private void OnShardsChanged(int shards)
+        {
+            if (shardPips == null) return;
+            for (int i = 0; i < shardPips.Length; i++)
+                shardPips[i].color = i < shards ? new Color(0.75f, 0.95f, 1f) : new Color(0.3f, 0.35f, 0.5f, 0.8f);
+        }
+
+        private void OnBonusStarted()
+        {
+            GameText.SetPlain(banner, "BONUS TIME!");
+            banner.gameObject.SetActive(true);
+            bannerTimer = BannerSeconds;
+            Sound.Play(Sfx.LevelUp, 1.2f);
+        }
+
         private void OnWaveStarted(int wave)
         {
-            GameText.SetPlain(waveText, "WAVE " + wave);
-            GameText.SetPlain(banner, "WAVE " + wave);
+            // 라운드 시작: "ROUND 1-3", 두 번째 버티기: "PHASE 2"
+            GameText.SetPlain(banner, wave == 1 ? "ROUND " + Stages.Label(SceneFlow.Round) : "PHASE " + wave);
             banner.gameObject.SetActive(true);
             bannerTimer = BannerSeconds;
         }
 
+        private int shownSeconds = -2;
+
+        /// <summary>오른쪽 위: "1-3 3:42"(버티기 남은 시간) / "1-3 BOSS".</summary>
+        private void UpdateRoundText()
+        {
+            if (SceneFlow.IsTutorial || waves == null) return;
+            int sec = waves.InSurvive ? Mathf.CeilToInt(waves.SurviveSecondsLeft) : waves.InBossFight ? -1 : -3;
+            if (sec == shownSeconds) return;
+            shownSeconds = sec;
+            string label = Stages.Label(SceneFlow.Round);
+            if (sec >= 0) label += " " + (sec / 60) + ":" + (sec % 60).ToString("00");
+            else if (sec == -1) label += " BOSS";
+            GameText.SetPlain(waveText, label);
+        }
+
         private void Update()
         {
+            UpdateRoundText();
             if (bannerTimer <= 0f) return;
             bannerTimer -= Time.deltaTime;
             if (bannerTimer <= 0f) { banner.gameObject.SetActive(false); return; }

@@ -41,7 +41,10 @@ namespace BouncyUFO
             back.color = new Color(0.07f, 0.08f, 0.16f);
 
             float box = panelSizePx.x - 16f;
-            Line("Title", r.quit ? "ui.result.quit" : "ui.result.title", GameText.Style.Title, 120f, r.quit ? new Color(0.75f, 0.85f, 1f) : new Color(1f, 0.55f, 0.5f));
+            // 11/28 스테이지 방식: 깸 / 나감 / 지구 함락
+            string titleKey = r.cleared ? "result.clear" : r.quit ? "ui.result.quit" : "result.fail";
+            Color titleColor = r.cleared ? new Color(0.6f, 1f, 0.6f) : r.quit ? new Color(0.75f, 0.85f, 1f) : new Color(1f, 0.55f, 0.5f);
+            Line("Title", titleKey, GameText.Style.Title, 120f, titleColor);
 
             newRecord = Line("NewRecord", "ui.new_record", GameText.Style.Title, 102f, new Color(1f, 0.9f, 0.3f));
             newRecord.gameObject.SetActive(r.newBest);
@@ -52,18 +55,19 @@ namespace BouncyUFO
             score.transform.position = new Vector3(0f, U(70f), 0f);
 
             Row("Best", "ui.best", r.bestScore.ToString(), 48f, box, Color.white);
-            Row("Wave", "ui.wave", r.wave.ToString(), 36f, box, Color.white);
+            Row("Round", "launch.stage", Stages.Label(r.round), 36f, box, Color.white);
             int sec = Mathf.FloorToInt(r.seconds);
             Row("Time", "ui.time", $"{sec / 60}:{sec % 60:00}", 24f, box, Color.white);
 
             var gold = new Color(1f, 0.86f, 0.4f);
-            Row("Meteor", "ui.gold.meteor", "+" + r.meteorGold, 4f, box, gold);
-            Row("Stage", "ui.gold.stage", "+" + r.stageGold, -8f, box, gold);
+            Row("Meteor", "ui.gold.meteor", "+" + r.meteorGold, 13f, box, gold);
+            Row("Stage", "ui.gold.stage", "+" + r.stageGold, 2f, box, gold);
+            Row("Clear", "result.clear_gold", "+" + r.clearGold, -9f, box, gold);
             var sep = a.CreateSprite("Sep", a.pixelSprite, Order + 3, transform);
             sep.transform.localScale = new Vector3(U(box) / px, U(1f) / px, 1f);
             sep.transform.position = new Vector3(0f, U(-15f), 0f);
             sep.color = new Color(1f, 0.86f, 0.4f, 0.5f);
-            Row("Total", "ui.gold.total", r.totalGold.ToString(), -22f, box, gold);
+            Row("Total", "ui.gold.total", (r.totalGold + r.clearGold).ToString(), -22f, box, gold);
             Row("Wallet", "ui.gold.wallet", r.walletGold.ToString(), -34f, box, new Color(0.8f, 0.8f, 0.85f));
 
             // 플레이 경험치 → 계정 레벨
@@ -82,7 +86,10 @@ namespace BouncyUFO
             xpFill = xf.transform;
             xpTarget = r.xpNeedAfter > 0 ? Mathf.Clamp01((float)r.xpAfter / r.xpNeedAfter) : 0f;
             levelUp = Line("LevelUp", "ui.result.levelup", GameText.Style.Body, -88f, new Color(0.6f, 1f, 0.7f));
-            levelUp.gameObject.SetActive(r.levelAfter > r.levelBefore && r.levelBefore > 0);
+            bool leveled = r.levelAfter > r.levelBefore && r.levelBefore > 0;
+            levelUp.gameObject.SetActive(leveled);
+            if (!leveled && r.cleared && r.firstClear && r.round < Stages.TotalRounds - 1)
+                Line("Unlocked", "result.unlocked", GameText.Style.Body, -88f, new Color(1f, 0.9f, 0.5f)); // 다음 라운드 열림
 
             var retry = PixelButton.Create("Retry", transform, new Vector2(0f, -108f), new Vector2(120f, 22f), "ui.retry", new Color(0.3f, 0.75f, 0.45f), Order + 5, 0);
             retry.Clicked += SceneFlow.StartGame;

@@ -9,6 +9,46 @@ card.chain.name,연쇄 충돌,Chain Crash,連鎖クラッシュ
 card.chain.desc,튕겨 나간 몬스터의 충돌 피해 +2,Knocked monsters deal +2 crash damage,はじかれたモンスターの衝突ダメージ +2
 card.heal.name,지구 회복,Repair Earth,地球回復
 card.heal.desc,지구 체력 50 회복,Restore 50 Earth HP,地球の体力を50回復
+card.shock.name,충격파,Shockwave,衝撃波
+card.shock.desc,몬스터를 잡으면 주변에 피해 3,Kills blast nearby monsters for 3,倒すと周りに3ダメージ
+card.crit.name,치명타,Critical Hit,クリティカル
+card.crit.desc,15% 확률로 피해 2배,15% chance to deal double damage,15%の確率でダメージ2倍
+card.magnet.name,자석 수집,Magnet,マグネット
+card.magnet.desc,다이아 조각이 더 자주 나오고 빨리 모임,More diamond shards and faster pickup,ダイヤのかけらが増えて早く集まる
+card.shield.name,지구 방패,Earth Shield,地球シールド
+card.shield.desc,웨이브마다 지구에 닿는 몬스터 1마리를 막음,Blocks 1 monster hitting Earth each wave,毎ウェーブ地球に届く敵を1体防ぐ
+card.smallpower.name,작은 힘,Small Power,スモールパワー
+card.smallpower.desc,돌진 피해 +1,Ram damage +1,体当たりダメージ +1
+card.smallheal.name,작은 수리,Quick Fix,応急修理
+card.smallheal.desc,지구 체력 15 회복,Restore 15 Earth HP,地球の体力を15回復
+card.smallrange.name,조금 멀리,Bit Farther,ちょっと遠く
+card.smallrange.desc,돌진 속도 8% 증가,Dash 8% faster,突進が8% 速くなる
+card.goldbag.name,골드 주머니,Gold Pouch,ゴールド袋
+card.goldbag.desc,이번 판에 얻는 골드 +10%,Gold earned this run +10%,このランで得るゴールド +10%
+card.lucky.name,행운 조각,Lucky Shard,ラッキーかけら
+card.lucky.desc,다이아 조각이 나올 확률 +5%,Diamond shard chance +5%,ダイヤのかけらの確率 +5%
+card.smallbody.name,작은 몸통,Body Up,ボディアップ
+card.smallbody.desc,부딪히는 범위 12% 넓어짐,Hit area +12%,当たり範囲 +12%
+card.slow.name,느림 광선,Slow Ray,スロー光線
+card.slow.desc,모든 몬스터가 3% 느려짐,All monsters 3% slower,すべてのモンスターが3% 遅くなる
+card.meteor.name,운석 사냥꾼,Meteor Hunter,隕石ハンター
+card.meteor.desc,운석 골드 +20%,Meteor gold +20%,隕石ゴールド +20%
+card.rebound.name,반사 돌진,Rebound Ram,反射突進
+card.rebound.desc,돌진 중 벽에 튕기면 그 돌진 피해 +2,After a wall bounce the dash deals +2,壁で跳ねるとその突進のダメージ +2
+card.frost.name,얼음,Frost,氷結
+card.frost.desc,부딪힌 몬스터가 2초 동안 느려짐,Rammed monsters slow down for 2s,当たったモンスターが2秒間遅くなる
+card.leech.name,흡혈 수리,Leech Repair,吸血修理
+card.leech.desc,몬스터 10마리를 잡을 때마다 지구 체력 5 회복,Every 10 kills restore 5 Earth HP,10体倒すごとに地球の体力を5回復
+card.boss.name,보스 사냥꾼,Boss Hunter,ボスハンター
+card.boss.desc,보스에게 주는 돌진 피해 +3,Ram damage to bosses +3,ボスへの体当たりダメージ +3
+card.double.name,두 번 돌진,Double Dash,二段突進
+card.double.desc,공중에서 한 번 더 조준해 돌진,Aim and dash once more in midair,空中でもう一度狙って突進
+card.poison.name,독구름,Poison Cloud,毒雲
+card.poison.desc,부딪힌 몬스터가 3초 동안 매초 피해 1,Rammed monsters take 1 damage per second for 3s,当たったモンスターに3秒間毎秒1ダメージ
+card.pierce.name,관통,Pierce,貫通
+card.pierce.desc,돌진할 때 덜 떨어져서 더 멀리 날아감,Dash falls slower and flies farther,突進中に落ちにくく遠くまで飛ぶ
+card.turret.name,지구 포탑,Earth Turret,地球タレット
+card.turret.desc,5초마다 지구에 가장 가까운 몬스터에 피해 2,Every 5s hits the monster closest to Earth for 2,5秒ごとに地球に一番近い敵に2ダメージ
 ui.levelup,레벨 업!,Level Up!,レベルアップ！
 ui.choose_card,카드 1장을 고르세요,Choose a card,カードを1枚選んでね
 monster.swarm,떼거리 몬스터,Swarmer,むれモンスター
@@ -33,6 +73,11 @@ tut.ctrl1,화면 아무 곳이나 꾹 누른 채 손가락을 뒤로 당겨 보�
 tut.ctrl2,새총처럼 당긴 반대쪽으로 날아가요. 점선이 날아갈 길이에요.,Like a slingshot you fly the opposite way. The dots show your path.,パチンコのように反対側へ飛ぶよ。点線が飛ぶ道だよ。
 tut.ctrl3,손을 떼면 슝! 날아갔다가 다시 땅으로 내려와요.,Let go and whoosh! You fly then drop back down.,指を離すとビュン！飛んでからまた地面に戻るよ。
 tut.ctrl4,직접 두 번 날아 보세요!,Try flying twice!,2回飛んでみよう！
+tut.earth1,여기 아래가 우리가 지켜야 할 지구예요!,Down here is Earth - the planet we protect!,この下が守るべき地球だよ！
+tut.earth2,몬스터가 지구에 닿으면 지구 체력이 줄어들어요. 잘 보세요!,If a monster touches Earth its HP drops. Watch!,モンスターが地球に触れると体力が減るよ。見ててね！
+tut.hint.watch,잘 보세요!,Watch!,見ててね！
+tut.earth3,봤죠? 지구 체력이 줄었어요! 아래 체력 바를 꼭 확인하세요.,See? Earth lost HP! Keep an eye on the bar below.,見た？地球の体力が減ったよ！下のバーを確認してね。
+tut.earth4,체력이 0이 되면 지구가 무너져요. 몬스터가 닿기 전에 박치기로 막아요!,At 0 HP Earth falls. Ram monsters before they reach it!,0になると地球が崩れるよ。届く前に体当たりで止めよう！
 tut.hint.dash,꾹 누르고 뒤로 당겼다 놓기,Hold and pull back then release,長押しで引いて離す
 tut.hint.ram,날아가서 몬스터를 들이받으세요!,Fly into the monster!,飛んでモンスターに体当たり！
 tut.hint.meteor,운석을 들이받아 부숴 보세요!,Ram the meteor to break it!,隕石に体当たりして壊そう！
@@ -169,6 +214,15 @@ launch.go,출격!,Launch!,出撃！
 launch.owned,보유 중,Owned,所持中
 launch.need_level,Lv {0} 필요,Need Lv {0},Lv{0}が必要
 launch.unlock,해금 {0}골드,Unlock {0} gold,解放 {0}ゴールド
+launch.stage,스테이지,Stage,ステージ
+launch.best,최고 {0},Best {0},最高 {0}
+launch.reward_first,첫 클리어 +{0}골드,First clear +{0}g,初クリア +{0}G
+launch.reward_again,클리어 +{0}골드,Clear +{0}g,クリア +{0}G
+ui.date,날짜,Date,日付
+result.clear,라운드 클리어!,Round Clear!,ラウンドクリア！
+result.fail,지구가 무너졌어요,Earth has fallen,地球が崩れた
+result.clear_gold,클리어 보상,Clear Reward,クリア報酬
+result.unlocked,다음 라운드가 열렸어요!,Next round unlocked!,次のラウンドが解放！
 shop.free,무료,Free,無料
 job.rookie.name,신입,Rookie,新人
 job.rookie.desc,특별한 능력 없음,No special ability,特別な能力なし
@@ -182,10 +236,3 @@ job.engineer.name,정비사,Engineer,整備士
 job.engineer.desc,지구 체력 +30 / 지구 회복 2배,Earth HP +30 / repair x2,地球体力+30 / 回復2倍
 job.scientist.name,과학자,Scientist,科学者
 job.scientist.desc,상점 4칸 / 첫 새로고침 무료,Shop shows 4 / first refresh free,ショップ4枠 / 最初の更新無料
-village.deco_hint,빈 칸을 눌러 놓기 / 물건을 눌러 가방에 넣기,Tap an empty tile to place / tap an item to pick it up,空いたマスで置く / 物をタップでしまう
-deco.rock,바위,Rock,岩
-deco.flag,깃발,Flag,旗
-deco.antenna,안테나,Antenna,アンテナ
-deco.lamp,가로등,Lamp,街灯
-deco.plant,달 식물,Moon Plant,月の植物
-deco.dome,작은 돔,Mini Dome,ミニドーム

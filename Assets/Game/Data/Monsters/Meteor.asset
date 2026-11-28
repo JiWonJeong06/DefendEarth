@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: BouncyUFO::BouncyUFO.MonsterDefinition
   kind: 1
   nameKey: meteor.gold
-  sprite: {fileID: 21300000, guid: 12c9c7c111f24463a82394ebce3156f1, type: 3}
+  sprite: {fileID: 7129955587444015200, guid: 7d0cbfe5160fb8a438a4501fb2dca282, type: 3}
+  colorVariants: []
   scale: 1
   hitRadiusPx: 7
   maxHp: 3
@@ -37,3 +38,15 @@ MonoBehaviour:
   exp: 0
   score: 5
   gold: 8
+  diamonds: 0
+  bossTraits: 0
+  summonInterval: 7
+  summonCount: 2
+  dashInterval: 4
+  dashWindup: 0.6
+  dashSpeed: 1.1
+  dashStepPx: 6
+  shieldInterval: 5
+  shieldDuration: 1.5
+  splitInto: {fileID: 0}
+  splitCount: 2

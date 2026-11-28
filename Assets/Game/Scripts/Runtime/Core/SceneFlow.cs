@@ -22,6 +22,9 @@ namespace BouncyUFO
         public static RunResult LastResult { get; set; }
         public static bool HasResult { get; set; }
 
+        /// <summary>이번 판 라운드(0~19, 11/28 스테이지 방식). 출격 준비에서 고른다.</summary>
+        public static int Round { get; set; }
+
         /// <summary>이번 판이 튜토리얼인지(처음 한 번, 또는 설정의 "튜토리얼 다시 보기" 뒤). 게임 시작 때 정한다.</summary>
         public static bool IsTutorial { get; private set; }
 
@@ -43,6 +46,13 @@ namespace BouncyUFO
             LoadingTarget = Game;
             IsTutorial = true;
             Go(Loading);
+        }
+
+        /// <summary>고른 라운드로 시작(출격 준비의 시작 버튼).</summary>
+        public static void StartRound(int round)
+        {
+            Round = Mathf.Clamp(round, 0, Stages.TotalRounds - 1);
+            StartGame();
         }
 
         /// <summary>로딩 화면을 거쳐 게임을 시작한다.</summary>

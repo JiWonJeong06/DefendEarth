@@ -5,6 +5,16 @@ namespace BouncyUFO
     {
         /// <summary>일시정지에서 '나가기'로 끝냈는지(지구 함락이 아니라).</summary>
         public bool quit;
+        /// <summary>라운드를 깼는지(11/28 스테이지 방식).</summary>
+        public bool cleared;
+        /// <summary>라운드 번호(0~19).</summary>
+        public int round;
+        /// <summary>처음 깬 것인지(보상이 큼).</summary>
+        public bool firstClear;
+        /// <summary>깨기 보상 골드(판 안에서 주운 골드와 별도).</summary>
+        public int clearGold;
+        /// <summary>이 라운드 순위표 등수(1부터, 못 들면 0).</summary>
+        public int rank;
         public int score;
         public int bestScore;
         public bool newBest;

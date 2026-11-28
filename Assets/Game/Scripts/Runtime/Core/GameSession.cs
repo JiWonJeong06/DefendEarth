@@ -133,14 +133,18 @@ namespace BouncyUFO
             SceneFlow.GoLobby();
         }
 
-        private void End(bool quit, float delay)
+        /// <summary>라운드를 깼다(마지막 보스 뒤 보너스 타임까지 끝남).</summary>
+        public void ClearRound() => End(false, PlayArea.Config.gameOverDelay, true);
+
+        private void End(bool quit, float delay, bool cleared = false)
         {
             if (!IsPlaying) return;
             Current = State.GameOver;
             Time.timeScale = 0f;
-            if (!quit) Sound.Play(Sfx.GameOver);
+            if (cleared) Sound.Play(Sfx.LevelUp);
+            else if (!quit) Sound.Play(Sfx.GameOver);
             GameOver?.Invoke();
-            var result = FinalizeRun(quit);
+            var result = FinalizeRun(quit, cleared);
             SceneFlow.LastResult = result;
             SceneFlow.HasResult = true;
             Finished?.Invoke(result);
@@ -148,7 +152,7 @@ namespace BouncyUFO
         }
 
         /// <summary>최고 기록·골드·플레이 경험치·순위표를 기기에 저장한다. 판에서 져도(나가도) 유지.</summary>
-        private RunResult FinalizeRun(bool quit)
+        private RunResult FinalizeRun(bool quit, bool cleared = false)
         {
             var save = SaveSystem.Data;
             var before = Account.FromTotal(save.accountXp);
@@ -167,18 +171,32 @@ namespace BouncyUFO
                 newBest = Stats.Score > save.bestScore,
                 xpGained = xpGained,
                 levelBefore = before.level,
+                cleared = cleared,
+                round = SceneFlow.Round,
             };
+            // 깨기 보상: 처음 깨면 크게(다음 라운드가 열림), 다시 깨면 조금
+            int round = Mathf.Clamp(SceneFlow.Round, 0, Stages.TotalRounds - 1);
+            if (cleared)
+            {
+                r.firstClear = !Stages.IsCleared(round);
+                r.clearGold = r.firstClear ? Stages.FirstClearGold(round) : Stages.ReplayGold(round);
+                save.gold += r.clearGold;
+                if (r.firstClear) save.roundsCleared = Mathf.Max(save.roundsCleared, round + 1);
+            }
+            while (save.roundBest.Count < Stages.TotalRounds) save.roundBest.Add(0);
+            r.newBest = Stats.Score > save.roundBest[round];
+            if (r.newBest) save.roundBest[round] = Stats.Score;
             save.playSeconds += Elapsed;
-            if (r.newBest) save.bestScore = Stats.Score;
+            if (Stats.Score > save.bestScore) save.bestScore = Stats.Score;
             if (Stats.Wave > save.bestWave) save.bestWave = Stats.Wave;
             save.gold += Stats.TotalGold;
             save.totalRuns++;
             save.accountXp += xpGained;
-            if (Stats.Score > 0) SaveSystem.AddTopScore(Stats.Score, Stats.Wave);
+            if (Stats.Score > 0) r.rank = SaveSystem.AddRoundScore(round, Stats.Score, Stats.Wave);
             SaveSystem.Save();
 
             var after = Account.FromTotal(save.accountXp);
-            r.bestScore = save.bestScore;
+            r.bestScore = save.roundBest[round];
             r.walletGold = save.gold;
             r.levelAfter = after.level;
             r.xpAfter = after.xp;

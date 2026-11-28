@@ -25,6 +25,12 @@ namespace BouncyUFO
         public MonsterDefinition diamondMeteor;
         [Tooltip("다이아 아이콘(위쪽 표시·떨어지는 보석·상점 가격)")]
         public Sprite diamondSprite;
+        /// <summary>스테이지별 일반 보스(0~3). 비어 있으면 boss를 쓴다.</summary>
+        public MonsterDefinition[] stageBosses = new MonsterDefinition[0];
+        /// <summary>스테이지별 진보스(5라운드 마지막). 비어 있으면 boss를 쓴다.</summary>
+        public MonsterDefinition[] finalBosses = new MonsterDefinition[0];
+        /// <summary>다이아 조각(Currency 시트 r0 c4).</summary>
+        public Sprite shardSprite;
         [Tooltip("로비 오른쪽 위 아이콘(순위표·설정·마을 꾸미기)")]
         public Sprite iconRanking;
         public Sprite iconSettings;
@@ -67,6 +73,9 @@ namespace BouncyUFO
         public Sprite loadingBarEmpty;
         [Tooltip("빨강 채움(UI_4)")]
         public Sprite loadingBarFill;
+        /// <summary>마을 조이스틱: 받침(옛 DefendEarth UI_0)·빨간 손잡이(UI_1).</summary>
+        public Sprite joystickBase;
+        public Sprite joystickKnob;
 
         [Header("캐릭터 (SD 전신, 5부품, 모두 24x36 같은 캔버스. 임시 그림)")]
         [Tooltip("몸통(흰/회색, 피부색을 입힌다)")]

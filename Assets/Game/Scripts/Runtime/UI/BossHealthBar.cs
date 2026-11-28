@@ -80,15 +80,15 @@ namespace BouncyUFO
         private void Update()
         {
             if (root == null || !root.gameObject.activeSelf || waves == null) return;
-            var boss = waves.CurrentBoss;
-            float value = boss != null && boss.IsAlive ? Mathf.Clamp01((float)boss.Hp / boss.MaxHp) : 0f;
+            // 보스가 여러 마리면 체력을 합쳐서 보여 준다(11/28)
+            int hp = waves.BossHpTotal;
+            int max = waves.BossMaxHpTotal;
+            float value = max > 0 ? Mathf.Clamp01((float)hp / max) : 0f;
             var s = fill.localScale;
             s.x = width / pixelSize * value;
             fill.localScale = s;
             fill.localPosition = new Vector3(-width * 0.5f + width * value * 0.5f, 0f, 0f);
 
-            int hp = boss != null && boss.IsAlive ? Mathf.Max(0, boss.Hp) : 0;
-            int max = boss != null ? boss.MaxHp : 0;
             if (hp != shownHp || max != shownMax)
             {
                 shownHp = hp;

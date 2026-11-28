@@ -24,6 +24,12 @@ namespace BouncyUFO
         public float BodyScale { get; set; } = 1f;
         /// <summary>연쇄 피해 추가.</summary>
         public int ChainDamageBonus { get; set; }
+        /// <summary>증강 '반사 돌진': 돌진 중 벽에 튕긴 뒤 그 돌진의 피해 추가.</summary>
+        public int ReboundBonus { get; set; }
+        /// <summary>증강 '두 번 돌진': 한 번 날아가는 동안 공중에서 더 돌진할 수 있는 횟수.</summary>
+        public int ExtraDashes { get; set; }
+        /// <summary>증강 '관통': 돌진 중 중력 배율(작을수록 덜 떨어져서 멀리).</summary>
+        public float GravityScale { get; set; } = 1f;
 
         public bool IsDashing { get; private set; }
         /// <summary>이번 판에 타는 UFO 종류.</summary>
@@ -43,6 +49,9 @@ namespace BouncyUFO
         private Vector2 velocity;
         private readonly List<Monster> hitThisDash = new List<Monster>(16);
         private readonly List<Monster> scratch = new List<Monster>(64);
+
+        private int airDashesLeft;   // 이번 비행에서 남은 공중 돌진
+        private bool reboundedThisDash; // 이번 돌진에서 벽에 튕겼음
 
         private bool hasBuffer;
         private Vector2 bufferedAim;
@@ -120,6 +129,13 @@ namespace BouncyUFO
 
             Vector2 aim = AimDirection(screenPos);
             if (aim == Vector2.zero) return; // 거의 안 당기고 뗐으면 취소
+            if (IsDashing && airDashesLeft > 0)
+            {
+                // 증강 '두 번 돌진': 공중에서 바로 다시 돌진
+                airDashesLeft--;
+                Launch(aim, true);
+                return;
+            }
             if (IsDashing)
             {
                 // 공중에서 뗐으면 곧 착지할 때 바로 돌진
@@ -156,10 +172,14 @@ namespace BouncyUFO
         }
 
         private float DashSpeed => U(Config.dashSpeedPx) * RangeMultiplier;
+        private float Gravity => U(Config.dashGravityPx) * GravityScale;
 
-        private void Launch(Vector2 aim)
+        private void Launch(Vector2 aim, bool fromAir = false)
         {
             hasBuffer = false;
+            if (!fromAir) airDashesLeft = ExtraDashes; // 땅에서 뜰 때 공중 돌진을 다시 채운다
+            else Effects.Ring(transform.position, 12, 0.15f);
+            reboundedThisDash = false;
             velocity = aim * DashSpeed;
             IsDashing = true;
             hitThisDash.Clear();
@@ -214,14 +234,22 @@ namespace BouncyUFO
 
         private void Step(float dt)
         {
-            velocity.y -= U(Config.dashGravityPx) * dt;
+            velocity.y -= Gravity * dt;
             Vector2 p = (Vector2)transform.position + velocity * dt;
 
             float half = HalfWidth;
             float bounce = Config.wallBounce;
-            if (p.x < PlayArea.Left + half) { p.x = PlayArea.Left + half; velocity.x = Mathf.Abs(velocity.x) * bounce; }
-            if (p.x > PlayArea.Right - half) { p.x = PlayArea.Right - half; velocity.x = -Mathf.Abs(velocity.x) * bounce; }
-            if (p.y > PlayArea.Top - half) { p.y = PlayArea.Top - half; velocity.y = -Mathf.Abs(velocity.y) * bounce; }
+            bool hitWall = false;
+            if (p.x < PlayArea.Left + half) { p.x = PlayArea.Left + half; velocity.x = Mathf.Abs(velocity.x) * bounce; hitWall = true; }
+            if (p.x > PlayArea.Right - half) { p.x = PlayArea.Right - half; velocity.x = -Mathf.Abs(velocity.x) * bounce; hitWall = true; }
+            if (p.y > PlayArea.Top - half) { p.y = PlayArea.Top - half; velocity.y = -Mathf.Abs(velocity.y) * bounce; hitWall = true; }
+            if (hitWall && ReboundBonus > 0 && !reboundedThisDash)
+            {
+                // 증강 '반사 돌진': 이번 돌진은 더 세게(주황 고리로 알림)
+                reboundedThisDash = true;
+                Effects.Ring(p, 12, 0.15f);
+                Effects.Hit(p, 0.8f, new Color(1f, 0.6f, 0.3f));
+            }
 
             transform.position = new Vector3(p.x, Mathf.Max(p.y, GroundY), 0f);
             HitMonsters(p);
@@ -244,6 +272,8 @@ namespace BouncyUFO
                 hitThisDash.Add(m);
                 int damage = Config.dashDamage + DamageBonus;
                 if (m.IsHeavy) damage += Type.heavyDamage; // 드릴형: 덩치형·보스에 추가 피해
+                if (m.IsBoss) damage += RunAugments.BossDamage; // 증강 '보스 사냥꾼'
+                if (reboundedThisDash) damage += ReboundBonus;  // 증강 '반사 돌진'
 
                 // 맞은 쪽 + 날아가던 방향으로, 주로 위로 튕긴다
                 Vector2 away = (mp - p).sqrMagnitude > 1e-6f ? (mp - p).normalized : Vector2.up;
@@ -251,7 +281,14 @@ namespace BouncyUFO
                 if (dir.y < 0.35f) { dir.y = 0.35f; dir.Normalize(); }
                 float speed = U(Config.knockSpeedPx);
 
-                m.TakeHit(damage, Vector2.Lerp(p, mp, 0.5f));
+                bool crit = RunAugments.RollCrit(); // 증강 '치명타': 피해 2배
+                if (crit) damage *= 2;
+                m.TakeHit(damage, Vector2.Lerp(p, mp, 0.5f), crit);
+                if (m.IsAlive)
+                {
+                    m.Freeze(RunAugments.FrostSeconds); // 증강 '얼음'
+                    m.Poison(RunAugments.PoisonDamage, RunAugments.PoisonSeconds); // 증강 '독구름'
+                }
                 int depth = Type.chainDepth >= 0 ? Type.chainDepth : Config.chainMaxDepth; // 자석형은 연쇄 약하게
                 if (m.IsAlive) m.Knock(dir * speed, Config.chainDamage + ChainDamageBonus, depth);
                 if (visual != null) visual.Nudge(Config.squashOnHit);
@@ -301,7 +338,7 @@ namespace BouncyUFO
                     foreach (var line in markers[i]) line.gameObject.SetActive(false);
                 return;
             }
-            float g = U(Config.dashGravityPx);
+            float g = Gravity;
             float half = HalfWidth;
             bool landed = false;
             for (int i = 0; i < dots.Length; i++)
@@ -339,7 +376,7 @@ namespace BouncyUFO
                 return;
             }
             pathPoints.Clear();
-            float g = U(Config.dashGravityPx);
+            float g = Gravity;
             float half = HalfWidth;
             float dt = 0.01f;
             for (int i = 0; i < 160; i++) // 최대 1.6초

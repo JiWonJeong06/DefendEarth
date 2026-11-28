@@ -24,8 +24,38 @@ namespace BouncyUFO
 
         public int StacksOf(CardDefinition card) => card != null && stacks.TryGetValue(card, out int s) ? s : 0;
 
-        /// <summary>이번 판의 가격(상인은 1 싸게, 최소 1).</summary>
-        public static int PriceOf(CardDefinition card) => card == null ? 0 : Mathf.Max(1, card.price - JobTypes.Current.priceDiscount);
+        /// <summary>가격 최소값(11/28 사용자 결정: 최소 1, 가장 비싼 것 25~30).</summary>
+        public const int MinPrice = 1;
+        private static LevelSystem current;
+
+        private void Awake()
+        {
+            current = this;
+            RunAugments.Reset(); // 판마다 새로
+        }
+
+        private void OnEnable() => Monster.Killed += OnMonsterKilled;
+        private void OnDisable() => Monster.Killed -= OnMonsterKilled;
+
+        /// <summary>증강 '흡혈 수리': 몬스터(운석 빼고) 10마리마다 지구 회복.</summary>
+        private void OnMonsterKilled(Monster m)
+        {
+            if (RunAugments.VampireHeal <= 0 || m.Kind == MonsterDefinition.Kind.Meteor) return;
+            if (++RunAugments.VampireKills < RunAugments.VampireEvery) return;
+            RunAugments.VampireKills = 0;
+            var earth = GameSession.Instance != null ? GameSession.Instance.Earth : null;
+            if (earth == null) return;
+            earth.Heal(Mathf.RoundToInt(RunAugments.VampireHeal * JobTypes.Current.healMultiplier)); // 정비사 2배
+            Effects.Hit(m.transform.position, 1f, new Color(0.5f, 1f, 0.6f));
+        }
+
+        /// <summary>이번 판의 가격 = 기본 가격 + 이미 산 횟수(살수록 +1) - 상인 할인, 최소 1.</summary>
+        public static int PriceOf(CardDefinition card)
+        {
+            if (card == null) return 0;
+            int owned = current != null ? current.StacksOf(card) : 0;
+            return Mathf.Max(MinPrice, card.price + owned - JobTypes.Current.priceDiscount);
+        }
 
         public bool IsMaxed(CardDefinition card) => card != null && card.maxStacks > 0 && StacksOf(card) >= card.maxStacks;
 
@@ -91,6 +121,71 @@ namespace BouncyUFO
                     break;
                 case CardDefinition.Effect.HealEarth:
                     GameSession.Instance?.Earth?.Heal(Mathf.RoundToInt(card.value * JobTypes.Current.healMultiplier)); // 정비사 2배
+                    break;
+                case CardDefinition.Effect.Shockwave:
+                    RunAugments.ShockwaveDamage += Mathf.RoundToInt(card.value);
+                    RunAugments.ShockwaveRadiusPx = RunAugments.ShockwaveRadiusPx <= 0f ? 26f : RunAugments.ShockwaveRadiusPx + 6f;
+                    break;
+                case CardDefinition.Effect.Crit:
+                    RunAugments.CritChance = Mathf.Min(0.75f, RunAugments.CritChance + card.value);
+                    break;
+                case CardDefinition.Effect.Magnet:
+                    RunAugments.ShardChanceBonus += card.value;
+                    RunAugments.MagnetBonus += 0.4f;
+                    break;
+                case CardDefinition.Effect.EarthShield:
+                    int add = Mathf.Max(1, Mathf.RoundToInt(card.value));
+                    RunAugments.ShieldPerWave += add;
+                    RunAugments.ShieldsLeft += add; // 산 바로 다음 웨이브부터
+                    break;
+                // ---- 11/28 추가 ----
+                case CardDefinition.Effect.SmallPower:
+                    if (ufo != null) ufo.DamageBonus += Mathf.RoundToInt(card.value);
+                    break;
+                case CardDefinition.Effect.SmallRepair:
+                    GameSession.Instance?.Earth?.Heal(Mathf.RoundToInt(card.value * JobTypes.Current.healMultiplier));
+                    break;
+                case CardDefinition.Effect.SmallRange:
+                    if (ufo != null) ufo.RangeMultiplier += card.value;
+                    break;
+                case CardDefinition.Effect.GoldBag:
+                    RunAugments.GoldBonus += card.value;
+                    break;
+                case CardDefinition.Effect.LuckyShard:
+                    RunAugments.ShardChanceBonus += card.value;
+                    break;
+                case CardDefinition.Effect.SmallBody:
+                    if (ufo != null) ufo.BodyScale += card.value;
+                    break;
+                case CardDefinition.Effect.SlowRay:
+                    RunAugments.MonsterSlow = Mathf.Min(0.5f, RunAugments.MonsterSlow + card.value);
+                    break;
+                case CardDefinition.Effect.MeteorHunter:
+                    RunAugments.MeteorGoldBonus += card.value;
+                    break;
+                case CardDefinition.Effect.Rebound:
+                    if (ufo != null) ufo.ReboundBonus += Mathf.RoundToInt(card.value);
+                    break;
+                case CardDefinition.Effect.Frost:
+                    RunAugments.FrostSeconds += card.value;
+                    break;
+                case CardDefinition.Effect.LeechRepair:
+                    RunAugments.VampireHeal += Mathf.RoundToInt(card.value);
+                    break;
+                case CardDefinition.Effect.BossHunter:
+                    RunAugments.BossDamage += Mathf.RoundToInt(card.value);
+                    break;
+                case CardDefinition.Effect.DoubleDash:
+                    if (ufo != null) ufo.ExtraDashes += Mathf.Max(1, Mathf.RoundToInt(card.value));
+                    break;
+                case CardDefinition.Effect.PoisonCloud:
+                    RunAugments.PoisonDamage += Mathf.Max(1, Mathf.RoundToInt(card.value));
+                    break;
+                case CardDefinition.Effect.Pierce:
+                    if (ufo != null) ufo.GravityScale = Mathf.Max(0.3f, ufo.GravityScale * (1f - card.value));
+                    break;
+                case CardDefinition.Effect.EarthTurret:
+                    RunAugments.TurretDamage += Mathf.Max(1, Mathf.RoundToInt(card.value));
                     break;
             }
         }

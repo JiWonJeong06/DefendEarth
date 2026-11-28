@@ -5,7 +5,8 @@ using UnityEngine;
 namespace BouncyUFO
 {
     /// <summary>
-    /// 출격 준비 창(로비의 "시작"을 누르면, 11/27): 직업과 UFO를 고르고 출격한다. 옛 "UFO" 창을 합쳤다.
+    /// 출격 준비 창(로비의 "시작"을 누르면, 11/27): 스테이지·라운드(11/28), 직업과 UFO를 고르고 출격한다.
+    /// 라운드는 앞 라운드를 깨야 열린다(깬 것 = 초록, 고른 것 = 노랑, 잠김 = 회색).
     /// 직업·UFO는 &lt; &gt;로 넘겨 보며, 없는 것은 "Lv N 필요" 또는 "해금 골드" 버튼이 보인다(플레이 레벨 + 골드).
     /// 둘 다 가진 것을 골라야 "출격"이 켜진다. 고른 것은 저장되어 다음에도 그대로.
     /// </summary>
@@ -27,11 +28,16 @@ namespace BouncyUFO
         private SpriteRenderer ufoIcon;
         private PilotView pilot;
         private PixelButton launchButton;
+        private TextMeshPro stageName;
+        private TextMeshPro roundInfo;
+        private readonly PixelButton[] roundButtons = new PixelButton[Stages.RoundsPerStage];
+        private int stage;
+        private int selectedRound;
 
         /// <summary>골드를 쓰거나 고른 것이 바뀜(로비 갱신).</summary>
         public event Action Changed;
 
-        private const float Height = 280f;
+        private const float Height = 312f;
         private float Top => Height * 0.5f;
 
         public static LaunchPanel Create(Transform parent, int sortingOrder)
@@ -53,19 +59,40 @@ namespace BouncyUFO
             level = CreateText("Level", new Vector2(40f, Top - 28f), GameText.Style.Body, TextAlignmentOptions.MidlineRight, 60f);
             level.color = new Color(1f, 0.85f, 0.35f);
 
+            // ---- 스테이지·라운드 ----
+            float y = Top - 44f;
+            SectionTitle("launch.stage", y);
+            var prevStage = CreateButton("PrevStage", new Vector2(-48f, y - 16f), new Vector2(16f, 14f), null, new Color(0.3f, 0.4f, 0.7f));
+            GameText.SetPlain(GameText.Create("L", prevStage.transform, GameText.Style.Title, Order + 8), "<");
+            var nextStage = CreateButton("NextStage", new Vector2(48f, y - 16f), new Vector2(16f, 14f), null, new Color(0.3f, 0.4f, 0.7f));
+            GameText.SetPlain(GameText.Create("R", nextStage.transform, GameText.Style.Title, Order + 8), ">");
+            prevStage.Clicked += () => BrowseStage(-1);
+            nextStage.Clicked += () => BrowseStage(1);
+            stageName = CreateText("StageName", new Vector2(0f, y - 16f), GameText.Style.Title, TextAlignmentOptions.Center, 76f);
+            for (int i = 0; i < roundButtons.Length; i++)
+            {
+                int r = i;
+                var b = CreateButton("Round" + i, new Vector2(-60f + i * 30f, y - 34f), new Vector2(26f, 15f), null, new Color(0.3f, 0.4f, 0.7f), GameText.Style.Body);
+                GameText.SetPlain(GameText.Create("Label", b.transform, GameText.Style.Body, Order + 8, TextAlignmentOptions.Center, 26f), (i + 1).ToString());
+                b.Clicked += () => PickRound(r);
+                roundButtons[i] = b;
+            }
+            roundInfo = CreateText("RoundInfo", new Vector2(0f, y - 50f), GameText.Style.Body, TextAlignmentOptions.Center, 160f);
+            roundInfo.color = new Color(1f, 0.86f, 0.5f);
+
             // ---- 직업 ----
-            float y = Top - 50f;
+            y = Top - 112f;
             SectionTitle("launch.job", y);
             pilot = PilotView.Create(Content, new Vector3(U(-62f), U(y - 30f), 0f), 1, Order + 4);
             BuildSection(job, y - 18f, -1, true);
 
             // ---- UFO ----
-            y = Top - 140f;
+            y = Top - 202f;
             SectionTitle("launch.ufo", y);
             ufoIcon = CreateSprite("UfoIcon", null, new Vector2(-62f, y - 30f), 5);
             BuildSection(ufo, y - 18f, -1, false);
 
-            launchButton = CreateButton("Launch", new Vector2(0f, -Top + 24f), new Vector2(140f, 24f), "launch.go", new Color(0.3f, 0.75f, 0.45f));
+            launchButton = CreateButton("Launch", new Vector2(0f, -Top + 20f), new Vector2(140f, 22f), "launch.go", new Color(0.3f, 0.75f, 0.45f));
             launchButton.Clicked += Launch;
         }
 
@@ -96,6 +123,45 @@ namespace BouncyUFO
             s.action = CreateButton("Action", new Vector2(18f, y - 46f), new Vector2(100f, 16f), null, new Color(0.85f, 0.6f, 0.25f), GameText.Style.Body);
             s.actionLabel = GameText.Create("Label", s.action.transform, GameText.Style.Body, Order + 8, TextAlignmentOptions.Center, 98f);
             s.action.Clicked += () => Unlock(s, isJob);
+        }
+
+        private void BrowseStage(int delta)
+        {
+            stage = Mathf.Clamp(stage + delta, 0, Stages.StageCount - 1);
+            Sound.Play(Sfx.Click);
+            Refresh();
+        }
+
+        private void PickRound(int r)
+        {
+            int index = Stages.IndexOf(stage, r);
+            if (!Stages.IsUnlocked(index)) { Sound.Play(Sfx.Hit, 0.7f); return; }
+            selectedRound = index;
+            SaveSystem.Data.selectedRound = index;
+            SaveSystem.Save();
+            Sound.Play(Sfx.Click);
+            Refresh();
+        }
+
+        private void RefreshStage()
+        {
+            GameText.SetPlain(stageName, "STAGE " + (stage + 1));
+            for (int i = 0; i < roundButtons.Length; i++)
+            {
+                int index = Stages.IndexOf(stage, i);
+                var b = roundButtons[i];
+                Color c = index == selectedRound ? new Color(0.95f, 0.8f, 0.3f)
+                    : Stages.IsCleared(index) ? new Color(0.3f, 0.65f, 0.4f)
+                    : Stages.IsUnlocked(index) ? new Color(0.3f, 0.4f, 0.7f)
+                    : new Color(0.25f, 0.25f, 0.3f);
+                b.SetColor(c);
+            }
+            var save = SaveSystem.Data;
+            int best = selectedRound < save.roundBest.Count ? save.roundBest[selectedRound] : 0;
+            bool cleared = Stages.IsCleared(selectedRound);
+            int reward = cleared ? Stages.ReplayGold(selectedRound) : Stages.FirstClearGold(selectedRound);
+            GameText.SetPlain(roundInfo, Stages.Label(selectedRound) + "  " + string.Format(Localization.Get("launch.best"), best)
+                + "  " + string.Format(Localization.Get(cleared ? "launch.reward_again" : "launch.reward_first"), reward));
         }
 
         private static int Count(bool isJob) => isJob ? JobTypes.All.Length : UfoTypes.All.Length;
@@ -138,8 +204,9 @@ namespace BouncyUFO
             var save = SaveSystem.Data;
             save.selectedJob = job.index;
             save.selectedUfo = ufo.index;
+            save.selectedRound = selectedRound;
             SaveSystem.Save();
-            SceneFlow.StartGame();
+            SceneFlow.StartRound(selectedRound);
         }
 
         private void Refresh()
@@ -148,6 +215,7 @@ namespace BouncyUFO
             GameText.SetPlain(gold, save.gold.ToString());
             GameText.SetPlain(level, "Lv " + UnlockRule.PlayerLevel);
             pilot.Refresh();
+            RefreshStage();
 
             var j = JobTypes.All[job.index];
             GameText.SetKey(job.name, j.nameKey);
@@ -196,6 +264,10 @@ namespace BouncyUFO
         {
             job.index = JobTypes.SelectedIndex;
             ufo.index = UfoTypes.SelectedIndex;
+            // 지난번 고른 라운드(잠겼으면 열린 마지막 라운드)
+            var save = SaveSystem.Data;
+            selectedRound = Mathf.Clamp(save.selectedRound, 0, Mathf.Min(save.roundsCleared, Stages.TotalRounds - 1));
+            stage = Stages.StageOf(selectedRound);
             Refresh();
         }
     }

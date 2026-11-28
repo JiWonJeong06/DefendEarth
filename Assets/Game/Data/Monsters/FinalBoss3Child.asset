@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d686b487dd7e1434585b8b5ea7ffec6b, type: 3}
+  m_Name: FinalBoss3Child
+  m_EditorClassIdentifier: BouncyUFO::BouncyUFO.MonsterDefinition
+  kind: 2
+  nameKey: monster.final3.child
+  sprite: {fileID: -3061729885449527561, guid: 2031dc88fec73534eb3c7d291c63fe83, type: 3}
+  colorVariants: []
+  scale: 1
+  hitRadiusPx: 16
+  maxHp: 22
+  earthDamage: 30
+  speed: 0.08
+  knockbackScale: 0.25
+  pattern: 2
+  wobbleAmplitudePx: 0
+  wobbleFrequency: 1
+  chargeTriggerFraction: 0.3
+  chargeWindup: 0.45
+  chargeSpeed: 0.55
+  patrolStartFraction: 0.22
+  patrolSpeed: 0.18
+  patrolDescendSpeed: 0.006
+  groupSize: 1
+  groupSpreadPx: 24
+  spawnWeight: 0
+  unlockWave: 1
+  exp: 20
+  score: 250
+  gold: 0
+  diamonds: 0
+  bossTraits: 4
+  summonInterval: 7
+  summonCount: 2
+  dashInterval: 4
+  dashWindup: 0.6
+  dashSpeed: 1.1
+  dashStepPx: 6
+  shieldInterval: 6
+  shieldDuration: 1.2
+  splitInto: {fileID: 0}
+  splitCount: 2

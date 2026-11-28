@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d686b487dd7e1434585b8b5ea7ffec6b, type: 3}
+  m_Name: Star
+  m_EditorClassIdentifier: BouncyUFO::BouncyUFO.MonsterDefinition
+  kind: 0
+  nameKey: monster.star
+  sprite: {fileID: 1816428456495653463, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
+  colorVariants:
+  - {fileID: 1816428456495653463, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
+  - {fileID: -8969192385772063121, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
+  - {fileID: -3685979343335918614, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
+  scale: 1
+  hitRadiusPx: 8
+  maxHp: 2
+  earthDamage: 4
+  speed: 0.13
+  knockbackScale: 1.1
+  pattern: 0
+  wobbleAmplitudePx: 12
+  wobbleFrequency: 1.6
+  chargeTriggerFraction: 0.3
+  chargeWindup: 0.45
+  chargeSpeed: 0.55
+  patrolStartFraction: 0.22
+  patrolSpeed: 0.18
+  patrolDescendSpeed: 0.006
+  groupSize: 1
+  groupSpreadPx: 24
+  spawnWeight: 2.5
+  unlockWave: 6
+  exp: 2
+  score: 30
+  gold: 0
+  diamonds: 0
+  bossTraits: 0
+  summonInterval: 7
+  summonCount: 2
+  dashInterval: 4
+  dashWindup: 0.6
+  dashSpeed: 1.1
+  dashStepPx: 6
+  shieldInterval: 5
+  shieldDuration: 1.5
+  splitInto: {fileID: 0}
+  splitCount: 2

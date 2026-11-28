@@ -12,7 +12,7 @@ namespace BouncyUFO
         public string descKey;
         /// <summary>해금 조건(플레이 레벨 + 골드, 11/27). 기본형은 처음부터.</summary>
         public UnlockRule unlock = new UnlockRule();
-        /// <summary>GameAssets.ufoSprites 번호(임시 그림).</summary>
+        /// <summary>GameAssets.ufoSprites 번호 = PlayerUfo 시트 칸(0 기본·1 넓은접시·2 자석·3 드릴).</summary>
         public int sprite;
         /// <summary>그림 색 곱하기(같은 그림을 다르게 보이게, 임시).</summary>
         public Color tint = Color.white;
@@ -42,9 +42,9 @@ namespace BouncyUFO
             // 1 넓은접시형: 몸통 1.5배(맞히기 쉬움), 돌진 15% 짧게 → 떼거리형이 몰려올 때
             new UfoType { nameKey = "ufo.wide.name", descKey = "ufo.wide.desc", unlock = new UnlockRule { level = 2, gold = 400 }, sprite = 1, bodyScale = 1.5f, dashSpeed = 0.85f },
             // 2 자석형: 운석 골드 +30%, 동전 2배 빨리 끌어옴, 연쇄는 1단계만 → 골드 모으기
-            new UfoType { nameKey = "ufo.magnet.name", descKey = "ufo.magnet.desc", unlock = new UnlockRule { level = 3, gold = 600 }, sprite = 0, tint = new Color(0.75f, 0.78f, 0.9f), meteorGold = 0.3f, coinMagnet = 2f, chainDepth = 1 },
+            new UfoType { nameKey = "ufo.magnet.name", descKey = "ufo.magnet.desc", unlock = new UnlockRule { level = 3, gold = 600 }, sprite = 2, meteorGold = 0.3f, coinMagnet = 2f, chainDepth = 1 },
             // 3 드릴형: 피해 +1, 덩치형·보스 +2 더, 돌진 15% 멀리, 몸통 0.8배(정확히 노려야) → 단단한 몬스터
-            new UfoType { nameKey = "ufo.drill.name", descKey = "ufo.drill.desc", unlock = new UnlockRule { level = 5, gold = 900 }, sprite = 2, bodyScale = 0.8f, dashSpeed = 1.15f, damage = 1, heavyDamage = 2 },
+            new UfoType { nameKey = "ufo.drill.name", descKey = "ufo.drill.desc", unlock = new UnlockRule { level = 5, gold = 900 }, sprite = 3, bodyScale = 0.8f, dashSpeed = 1.15f, damage = 1, heavyDamage = 2 },
         };
 
         public static bool IsOwned(int index) => index == 0 || SaveSystem.Data.ownedUfos.Contains(index);

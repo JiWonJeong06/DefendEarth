@@ -17,9 +17,18 @@ namespace BouncyUFO
 
         private GameConfig Config => PlayArea.Config;
 
+        /// <summary>지금 게임 장면의 내보내는 곳(보스가 직접 부하·분열 보스를 내보낼 때).</summary>
+        public static MonsterSpawner Current { get; private set; }
+
         private void Awake()
         {
             MonsterRegistry.Active.Clear();
+            Current = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Current == this) Current = null;
         }
 
         private void Start()

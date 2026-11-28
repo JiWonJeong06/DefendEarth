@@ -20,6 +20,7 @@ namespace BouncyUFO
         public event Action Died;
 
         private float hurtTimer;
+        private float turretTimer;
 
         private void Awake()
         {
@@ -55,9 +56,42 @@ namespace BouncyUFO
 
         private void Update()
         {
+            UpdateTurret(Time.deltaTime);
             if (spriteRenderer == null) return;
             if (hurtTimer > 0f) hurtTimer -= Time.unscaledDeltaTime;
             spriteRenderer.color = hurtTimer > 0f ? new Color(1f, 0.55f, 0.55f) : Color.white;
+        }
+
+        /// <summary>증강 '지구 포탑'(11/28): 5초마다 지구에 가장 가까운 몬스터(운석 빼고)를 쏜다.</summary>
+        private void UpdateTurret(float dt)
+        {
+            if (RunAugments.TurretDamage <= 0 || Hp <= 0) { turretTimer = 0f; return; }
+            var session = GameSession.Instance;
+            if (session != null && !session.IsPlaying) return;
+            turretTimer += dt;
+            if (turretTimer < RunAugments.TurretInterval) return;
+
+            Monster target = null;
+            float best = float.MaxValue;
+            var active = MonsterRegistry.Active;
+            for (int i = 0; i < active.Count; i++)
+            {
+                var m = active[i];
+                if (!m.IsAlive || m.Kind == MonsterDefinition.Kind.Meteor) continue;
+                Vector2 mp = m.transform.position;
+                float h = mp.y - PlayArea.EarthSurfaceY(mp.x);
+                if (h < best) { best = h; target = m; }
+            }
+            if (target == null) return; // 몬스터가 나오면 바로 쏜다
+            turretTimer = 0f;
+
+            // 지구 표면에서 몬스터까지 하늘색 점이 이어지는 짧은 광선
+            Vector2 to = target.transform.position;
+            Vector2 from = new Vector2(to.x, PlayArea.EarthSurfaceY(to.x));
+            var beam = new Color(0.5f, 0.95f, 1f);
+            for (int k = 0; k <= 5; k++) Effects.Hit(Vector2.Lerp(from, to, k / 6f), 0.35f, beam);
+            Effects.Ring(to, 10, 0.15f);
+            target.TakeHit(RunAugments.TurretDamage, to);
         }
     }
 }

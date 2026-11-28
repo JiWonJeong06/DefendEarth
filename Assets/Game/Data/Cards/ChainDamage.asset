@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: BouncyUFO::BouncyUFO.CardDefinition
   nameKey: card.chain.name
   descKey: card.chain.desc
-  icon: {fileID: 21300000, guid: 72c658f0030c4c619b01afe394c566fa, type: 3}
+  icon: {fileID: -8465975916417908131, guid: 2128a033bebf95f49a7619a57c5c7e8c, type: 3}
   color: {r: 0.6, g: 1, b: 0.5, a: 1}
   effect: 3
   value: 2
   maxStacks: 3
   weight: 0.8
-  price: 3
+  price: 12

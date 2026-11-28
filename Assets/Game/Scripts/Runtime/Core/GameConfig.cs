@@ -79,7 +79,21 @@ namespace BouncyUFO
         [Tooltip("지구가 한 바퀴 도는 시간(초)")]
         public float earthSpinSeconds = 90f;
 
-        [Header("웨이브 (몬스터가 한 마리씩 내려온다)")]
+        [Header("스테이지 라운드 (11/28)")]
+        [Tooltip("버티기 한 번의 길이(초). 4분")]
+        public float surviveSeconds = 240f;
+        [Tooltip("버티기 중 상점 우주선 간격(초)")]
+        public float shopInterval = 25f;
+        [Tooltip("버티기 처음 몬스터 간격(초)")]
+        public float spawnIntervalStart = 2.2f;
+        [Tooltip("버티기 끝 무렵 몬스터 간격(초)")]
+        public float spawnIntervalEnd = 1.1f;
+        [Tooltip("버티기 동안 몬스터 체력이 늘어나는 정도(끝 무렵 +60%)")]
+        public float surviveHpGrowth = 0.6f;
+        [Tooltip("상점마다 최소로 나오는 다이아(+ 스테이지 번호). 모자라면 상점 전에 채워 준다")]
+        public int shopMinDiamonds = 5;
+
+        [Header("(옛 무한 웨이브, 안 씀)")]
         [Tooltip("웨이브 하나의 길이(초)")]
         public float waveDuration = 18f;
         [Tooltip("웨이브 사이 쉬는 시간(초)")]
@@ -103,7 +117,7 @@ namespace BouncyUFO
         [Tooltip("몇 웨이브마다 러시가 있는지 (보스 웨이브는 제외)")]
         public int rushEveryWaves = 3;
         [Tooltip("러시 길이(초). 웨이브 끝부분에 온다")]
-        public float rushDuration = 4f;
+        public float rushDuration = 20f; // 11/28: 버티기 마지막 20초가 러시
         [Tooltip("러시 중 몬스터 간격(초)")]
         public float rushInterval = 0.8f;
         [Tooltip("러시 전 경고 시간(초)")]
@@ -115,7 +129,7 @@ namespace BouncyUFO
         [Tooltip("보스 회차마다 체력 증가(0.6 = +60%씩)")]
         public float bossHpGrowth = 0.6f;
         [Tooltip("튜토리얼: 몬스터가 강조된 뒤(직접 잡을 때) 내려오는 속도 배율(느리게)")]
-        public float tutorialMonsterSpeed = 0.5f;
+        public float tutorialMonsterSpeed = 1f; // 11/28: 너무 느리다는 의견으로 정상 속도
         [Tooltip("튜토리얼: UFO 몸통 판정 크기 배율(맞히기 쉽게)")]
         public float tutorialBodyScale = 1.3f;
         [Tooltip("튜토리얼: 돌진 피해 + (잡기 쉽게. 로비 강화가 없어져서 대신)")]
@@ -154,9 +168,27 @@ namespace BouncyUFO
 
         [Header("다이아·상점 (11/27: 레벨업 대신 웨이브가 끝나면 상점 우주선)")]
         [Tooltip("다이아 운석이 나오는 간격(초) 최소~최대")]
-        public Vector2 diamondMeteorIntervalRange = new Vector2(12f, 18f);
+        public Vector2 diamondMeteorIntervalRange = new Vector2(6f, 9f); // 11/28: 25초에 다이아 6~8개 목표
         [Tooltip("보스를 잡으면 주는 다이아")]
         public int bossDiamonds = 5;
+
+        [Header("다이아 늘리기 (11/28)")]
+        [Tooltip("일반 몬스터가 다이아 조각을 떨굴 확률(조각 5개 = 다이아 1개)")]
+        public float shardChance = 0.45f;
+        [Tooltip("웨이브마다 최소로 나오는 다이아(1웨이브). 모자라면 상점 우주선이 오기 전에 채워 준다")]
+        public int waveDiamondsBase = 3;
+        [Tooltip("몇 웨이브마다 최소 다이아 +1")]
+        public int waveDiamondsStepEvery = 2;
+        [Tooltip("다이아 운석이 몇 웨이브마다 다이아 +1")]
+        public int diamondMeteorBonusEvery = 3;
+
+        [Header("보스 뒤 보너스 타임 (11/28)")]
+        [Tooltip("보스를 잡은 뒤 운석만 쏟아지는 시간(초)")]
+        public float bonusRainSeconds = 8f;
+        [Tooltip("골드 운석 간격(초)")]
+        public float bonusGoldInterval = 0.45f;
+        [Tooltip("다이아 운석 간격(초)")]
+        public float bonusDiamondInterval = 1.4f;
         [Tooltip("상점 우주선이 내려오는 속도(기준 픽셀/초)")]
         public float shopShipDescendPx = 45f;
         [Tooltip("상점 우주선이 오른쪽으로 떠나는 속도(기준 픽셀/초)")]

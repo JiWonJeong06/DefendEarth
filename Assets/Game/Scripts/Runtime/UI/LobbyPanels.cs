@@ -158,6 +158,8 @@ namespace BouncyUFO
     {
         private readonly List<TextMeshPro[]> lines = new List<TextMeshPro[]>();
         private TextMeshPro empty;
+        private TextMeshPro roundLabel;
+        private int round;
 
         public static LeaderboardPanel Create(Transform parent, int sortingOrder)
         {
@@ -171,16 +173,22 @@ namespace BouncyUFO
 
         private void BuildContent()
         {
-            var sub = CreateText("Sub", new Vector2(0f, 98f), GameText.Style.Body, TextAlignmentOptions.Center, 156f, true);
-            GameText.SetKey(sub, "ui.ranking.local");
-            sub.color = new Color(0.6f, 0.65f, 0.8f);
+            // 라운드마다 따로(11/28): < 1-1 >
+            var prev = CreateButton("Prev", new Vector2(-40f, 97f), new Vector2(16f, 14f), null, new Color(0.3f, 0.4f, 0.7f));
+            GameText.SetPlain(GameText.Create("L", prev.transform, GameText.Style.Title, Order + 8), "<");
+            var next = CreateButton("Next", new Vector2(40f, 97f), new Vector2(16f, 14f), null, new Color(0.3f, 0.4f, 0.7f));
+            GameText.SetPlain(GameText.Create("R", next.transform, GameText.Style.Title, Order + 8), ">");
+            prev.Clicked += () => Browse(-1);
+            next.Clicked += () => Browse(1);
+            roundLabel = CreateText("Round", new Vector2(0f, 97f), GameText.Style.Title, TextAlignmentOptions.Center, 60f);
+            roundLabel.color = new Color(1f, 0.9f, 0.5f);
 
             var hRank = CreateText("HRank", new Vector2(0f, 80f), GameText.Style.Body, TextAlignmentOptions.MidlineLeft, 150f);
             GameText.SetPlain(hRank, "#");
             var hScore = CreateText("HScore", new Vector2(-6f, 80f), GameText.Style.Body, TextAlignmentOptions.MidlineRight, 90f);
             GameText.SetKey(hScore, "ui.score");
             var hWave = CreateText("HWave", new Vector2(0f, 80f), GameText.Style.Body, TextAlignmentOptions.MidlineRight, 150f);
-            GameText.SetKey(hWave, "ui.wave");
+            GameText.SetKey(hWave, "ui.date");
             foreach (var h in new[] { hRank, hScore, hWave }) h.color = new Color(0.75f, 0.8f, 1f);
 
             for (int i = 0; i < 10; i++)
@@ -195,9 +203,23 @@ namespace BouncyUFO
             GameText.SetKey(empty, "ui.ranking.empty");
         }
 
+        private void Browse(int delta)
+        {
+            round = ((round + delta) % Stages.TotalRounds + Stages.TotalRounds) % Stages.TotalRounds;
+            Sound.Play(Sfx.Click);
+            Show();
+        }
+
         protected override void OnOpened()
         {
-            var list = SaveSystem.Data.topScores;
+            round = Mathf.Clamp(SaveSystem.Data.selectedRound, 0, Stages.TotalRounds - 1);
+            Show();
+        }
+
+        private void Show()
+        {
+            GameText.SetPlain(roundLabel, Stages.Label(round));
+            var list = SaveSystem.RoundScores(round);
             for (int i = 0; i < lines.Count; i++)
             {
                 bool on = i < list.Count;
@@ -206,7 +228,8 @@ namespace BouncyUFO
                 var color = i == 0 ? new Color(1f, 0.86f, 0.4f) : i < 3 ? new Color(0.85f, 0.9f, 1f) : new Color(0.7f, 0.72f, 0.8f);
                 GameText.SetPlain(lines[i][0], (i + 1).ToString());
                 GameText.SetPlain(lines[i][1], list[i].score.ToString());
-                GameText.SetPlain(lines[i][2], list[i].wave.ToString());
+                string date = list[i].date ?? "-";
+                GameText.SetPlain(lines[i][2], date.Length >= 10 ? date.Substring(5) : date); // "11-28"
                 foreach (var t in lines[i]) t.color = color;
             }
             empty.gameObject.SetActive(list.Count == 0);

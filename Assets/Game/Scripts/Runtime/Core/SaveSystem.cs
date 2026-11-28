@@ -3,6 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
+    /// <summary>옛 마을에 놓인 물건(11/27~11/28). 꾸미기 삭제 후 환불 계산용으로만 읽는다.</summary>
+    [Serializable]
+    public struct PlacedDeco
+    {
+        public int id;
+        public int col;
+        public int row;
+    }
+
 namespace BouncyUFO
 {
     /// <summary>이 기기 순위표 한 줄(점수·웨이브·날짜만, 개인정보 없음).</summary>
@@ -12,6 +21,8 @@ namespace BouncyUFO
         public int score;
         public int wave;
         public string date;
+        /// <summary>라운드 번호 0~19(11/28 스테이지 방식). 옛 무한 웨이브 기록은 -1.</summary>
+        public int round = -1;
     }
 
     /// <summary>
@@ -22,13 +33,21 @@ namespace BouncyUFO
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 9;
+        public const int CurrentVersion = 10;
 
         public int version = CurrentVersion;
         public int bestScore;
         public int bestWave;
         /// <summary>모아 둔 골드(판에서 져도 유지).</summary>
         public int gold;
+
+        // v10 (11/28 스테이지 방식) ---------------------------------------------
+        /// <summary>깬 라운드 수(앞에서부터 차례로). 0이면 1-1만 열림, 20이면 다 깸.</summary>
+        public int roundsCleared;
+        /// <summary>출격 준비에서 마지막으로 고른 라운드(0~19).</summary>
+        public int selectedRound;
+        /// <summary>라운드별 최고 점수(번호 = 라운드).</summary>
+        public List<int> roundBest = new List<int>();
         public int totalRuns;
         public bool tutorialDone;
 
@@ -154,22 +173,56 @@ namespace BouncyUFO
             if (d.villageItems == null) d.villageItems = new List<PlacedDeco>();
             if (d.villageBag == null) d.villageBag = new List<int>();
             if (d.version < 7) RefundUpgrades(d);
+            if (d.version < 10)
+            {
+                RefundVillage(d);
+                foreach (var e in d.topScores) e.round = -1; // 옛 무한 웨이브 기록(JsonUtility가 0으로 읽음)
+            }
+            if (d.roundBest == null) d.roundBest = new List<int>();
             if (d.topScores == null) d.topScores = new List<ScoreEntry>();
             d.version = SaveData.CurrentVersion;
             return d;
         }
 
-        /// <summary>이 기기 순위표에 넣는다. 몇 등인지 돌려준다(1부터, 못 들면 0).</summary>
-        public static int AddTopScore(int score, int wave)
+        /// <summary>v10(11/28): 로비 달 마을·꾸미기 삭제 → 산 꾸밈 물건(가방 + 놓인 것) 값을 한 번 돌려준다.</summary>
+        private static void RefundVillage(SaveData d)
+        {
+            int[] prices = { 20, 30, 60, 50, 40, 120 }; // 옛 Village.Items 가격(바위·깃발·안테나·가로등·달 식물·작은 돔)
+            int refund = 0;
+            for (int i = 0; i < d.villageBag.Count && i < prices.Length; i++) refund += Mathf.Max(0, d.villageBag[i]) * prices[i];
+            foreach (var p in d.villageItems)
+                if (p.id >= 0 && p.id < prices.Length) refund += prices[p.id];
+            d.gold += refund;
+            d.villageBag.Clear();
+            d.villageItems.Clear();
+            if (refund > 0) Debug.Log("[Save] 꾸미기 삭제로 골드 " + refund + " 돌려줌");
+        }
+
+        /// <summary>
+        /// 라운드 순위표(11/28: 라운드마다 따로)에 넣는다. 몇 등인지 돌려준다(1부터, 못 들면 0).
+        /// 모든 라운드 기록이 topScores 한 목록에 있고 round로 나눈다(라운드마다 TopScoreCount개까지).
+        /// </summary>
+        public static int AddRoundScore(int round, int score, int phase)
         {
             var list = Data.topScores;
-            var entry = new ScoreEntry { score = score, wave = wave, date = DateTime.Now.ToString("yyyy-MM-dd") };
-            int index = list.FindIndex(e => score > e.score);
-            if (index < 0) index = list.Count;
-            if (index >= TopScoreCount) return 0;
-            list.Insert(index, entry);
-            if (list.Count > TopScoreCount) list.RemoveRange(TopScoreCount, list.Count - TopScoreCount);
-            return index + 1;
+            var entry = new ScoreEntry { round = round, score = score, wave = phase, date = DateTime.Now.ToString("yyyy-MM-dd") };
+            var same = list.FindAll(e => e.round == round);
+            int rank = same.FindIndex(e => score > e.score);
+            if (rank < 0) rank = same.Count;
+            if (rank >= TopScoreCount) return 0;
+            list.Add(entry);
+            same.Insert(rank, entry);
+            if (same.Count > TopScoreCount)
+                for (int i = TopScoreCount; i < same.Count; i++) list.Remove(same[i]);
+            return rank + 1;
+        }
+
+        /// <summary>이 라운드의 기록(높은 순).</summary>
+        public static List<ScoreEntry> RoundScores(int round)
+        {
+            var same = Data.topScores.FindAll(e => e.round == round);
+            same.Sort((x, y) => y.score.CompareTo(x.score));
+            return same;
         }
 
         /// <summary>

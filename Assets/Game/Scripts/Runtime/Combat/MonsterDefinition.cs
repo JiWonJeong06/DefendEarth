@@ -29,6 +29,21 @@ namespace BouncyUFO
             Patrol,
         }
 
+        /// <summary>보스 능력(11/28). 여러 개를 섞을 수 있다(진보스). 번호는 저장되므로 뒤에만 붙인다.</summary>
+        [System.Flags]
+        public enum BossTrait
+        {
+            None = 0,
+            /// <summary>부하 부르기: 몸에서 직접 부하를 더 내보낸다(WaveDirector의 부하 부르기와 별개).</summary>
+            Summon = 1 << 0,
+            /// <summary>좌우 돌진: 오가다 멈칫한 뒤 옆으로 빠르게 돌진, 조금 내려온다.</summary>
+            SideCharge = 1 << 1,
+            /// <summary>방패: 몇 초마다 잠깐 무적(피해 0, 안 밀림).</summary>
+            Shield = 1 << 2,
+            /// <summary>분열: 잡히면 작은 보스 여러 마리로 갈라진다(splitInto).</summary>
+            Split = 1 << 3,
+        }
+
         public Kind kind = Kind.Monster;
         [Tooltip("화면에 보일 이름의 번역 키(나중에 3개 언어)")]
         public string nameKey = "monster.unknown";
@@ -85,6 +100,31 @@ namespace BouncyUFO
         public int gold = 0;
         [Tooltip("[다이아 운석] 부수면 주는 다이아(상점 재화)")]
         public int diamonds = 0;
+
+        [Header("보스 능력 (11/28)")]
+        public BossTrait bossTraits = BossTrait.None;
+        [Tooltip("[부하 부르기] 직접 부르는 간격(초)")]
+        public float summonInterval = 7f;
+        [Tooltip("[부하 부르기] 한 번에 부르는 수")]
+        public int summonCount = 2;
+        [Tooltip("[좌우 돌진] 돌진 간격(초)")]
+        public float dashInterval = 4f;
+        [Tooltip("[좌우 돌진] 멈칫하는 시간(초)")]
+        public float dashWindup = 0.6f;
+        [Tooltip("[좌우 돌진] 돌진 속도(플레이 영역 너비/초)")]
+        public float dashSpeed = 1.1f;
+        [Tooltip("[좌우 돌진] 한 번 돌진할 때마다 내려오는 높이(기준 픽셀)")]
+        public float dashStepPx = 6f;
+        [Tooltip("[방패] 방패 간격(초)")]
+        public float shieldInterval = 5f;
+        [Tooltip("[방패] 무적 시간(초)")]
+        public float shieldDuration = 1.5f;
+        [Tooltip("[분열] 잡히면 나오는 작은 보스(이 보스는 다시 분열하지 않게)")]
+        public MonsterDefinition splitInto;
+        [Tooltip("[분열] 몇 마리로 갈라지는지")]
+        public int splitCount = 2;
+
+        public bool Has(BossTrait t) => (bossTraits & t) != 0;
 
         /// <summary>이번에 나올 그림: 색 그림 중 하나를 무작위로(없으면 기본 그림).</summary>
         public Sprite PickSprite()

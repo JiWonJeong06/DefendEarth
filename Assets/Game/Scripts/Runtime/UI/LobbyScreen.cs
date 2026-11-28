@@ -5,9 +5,9 @@ using UnityEngine.InputSystem;
 namespace BouncyUFO
 {
     /// <summary>
-    /// 로비 = 달 기지 마을(11/27, Village): 가운데에서 꾸민 캐릭터를 조이스틱으로 걷게 하고, 마을을 꾸민다.
-    /// 위: 프로필 카드(누르면 프로필 창)·골드, 오른쪽 위 세로 아이콘(순위표·설정·마을 꾸미기). 아래: 시작 버튼만.
-    /// 마을의 발사대 앞에 서면 출격 준비, 기록탑 앞에 서면 순위표. 뒤로 가기(안드로이드 뒤로 버튼)는 열린 창부터 닫는다.
+    /// 로비(11/28 변경: 달 마을·꾸미기 삭제): 우주 배경 가운데에 고른 UFO가 크게 떠 있고 돔 안에 조종사(내 캐릭터)가 탔다(LobbyUfo).
+    /// 위: 프로필 카드(누르면 프로필 창)·골드, 오른쪽 위 세로 아이콘(순위표·설정). 아래: 시작 버튼만(→ 출격 준비).
+    /// 뒤로 가기(안드로이드 뒤로 버튼)는 열린 창부터 닫는다.
     /// </summary>
     public sealed class LobbyScreen : MonoBehaviour
     {
@@ -20,8 +20,8 @@ namespace BouncyUFO
         private Transform xpFill;
         private float xpWidth;
         private float xpLeft;
-        private Village village;
-        private PixelButton startButton;
+        private LobbyUfo lobbyUfo;
+        private TapInput input;
 
         private CustomizePanel customize;
         private LeaderboardPanel ranking;
@@ -69,13 +69,16 @@ namespace BouncyUFO
             gold.color = new Color(1f, 0.86f, 0.4f);
             gold.transform.position = new Vector3(PlayArea.Right - U(6f + 40f), PlayArea.Top - U(14f), 0f);
 
-            // 가운데: 달 기지 마을
-            village = Village.Create(transform);
+            // 가운데: 큰 UFO + 조종사, 뒤에 작은 지구
+            var earth = EarthGlobe.CreateWhole("Earth", transform, SortOrder.Background + 2, 12f);
+            earth.transform.position = new Vector3(U(-48f), U(52f), 0f);
+            lobbyUfo = LobbyUfo.Create(transform, new Vector2(0f, -24f));
+            input = TapInput.Main;
+            if (input != null) input.Pressed += OnPressed;
 
             // 버튼
             var start = PixelButton.Create("Start", transform, new Vector2(0f, -142f), new Vector2(124f, 26f), "ui.start", new Color(0.3f, 0.75f, 0.45f), SortOrder.Hud, 0);
             start.Clicked += OpenLaunch;
-            startButton = start;
 
             int panelBase = PanelOrder;
             customize = CustomizePanel.Create(transform, panelBase);
@@ -86,25 +89,17 @@ namespace BouncyUFO
             profile.Closed += () => { pilot.Refresh(); Refresh(); };
             profile.CustomizeRequested += customize.Open;
             quitConfirm = ConfirmPanel.Create(transform, panelBase + 60);
-            customize.Closed += () => pilot.Refresh();
+            customize.Closed += () => { pilot.Refresh(); lobbyUfo.Refresh(); };
             settings.Closed += Refresh; // 닉네임을 바꿨을 수 있다
 
             launch = LaunchPanel.Create(transform, panelBase);
-            launch.Changed += () => { Refresh(); village.RefreshUfo(); };
-            launch.Closed += village.StepBackFromDoor;
-            ranking.Closed += village.StepBackFromDoor;
-            customize.Closed += village.RefreshCharacter;
-            village.LaunchPadEntered += OpenLaunch;
-            village.TowerEntered += ranking.Open;
-            village.GoldChanged += Refresh;
-            village.DecorateChanged += on => startButton.gameObject.SetActive(!on); // 꾸밀 때는 아래 꾸미기 줄
+            launch.Changed += () => { Refresh(); lobbyUfo.Refresh(); };
 
             // 오른쪽 위 세로 아이콘 버튼(11/27): 순위표·설정. 시작 버튼만 아래에.
             // 꾸미기는 프로필 창(왼쪽 위 프로필 카드)에서, UFO·직업은 시작 → 출격 준비에서.
             var a2 = GameAssets.Instance;
             IconButton("Ranking", a2.iconRanking, 0, new Color(0.35f, 0.55f, 0.9f), ranking.Open);
             IconButton("Settings", a2.iconSettings, 1, new Color(0.45f, 0.5f, 0.6f), settings.Open);
-            IconButton("Decorate", a2.iconDecorate, 2, new Color(0.75f, 0.5f, 0.3f), () => village.SetDecorating(!village.Decorating));
 
             Refresh();
         }
@@ -136,6 +131,21 @@ namespace BouncyUFO
             GameText.SetPlain(gold, d.gold.ToString());
         }
 
+        private void OnDestroy()
+        {
+            if (input != null) input.Pressed -= OnPressed;
+        }
+
+        /// <summary>가운데 UFO를 누르면 통 튄다.</summary>
+        private void OnPressed(Vector2 screen)
+        {
+            if (lobbyUfo == null || UiLayer.Current != 0 || PixelButton.AnyAt(screen)) return;
+            var cam = PlayAreaCamera.Main != null ? PlayAreaCamera.Main.Camera : null;
+            if (cam == null) return;
+            Vector3 w = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z));
+            if (lobbyUfo.Contains(w)) lobbyUfo.Poke();
+        }
+
         private void OnEnable()
         {
             Localization.Changed += OnLanguageChanged;
@@ -151,11 +161,11 @@ namespace BouncyUFO
         /// <summary>개발 키(F1 골드)로 골드가 바뀌면 로비 숫자와 열린 창을 다시 그린다.</summary>
         private void OnDevChanged()
         {
-            if (village == null) return;
+            if (lobbyUfo == null) return;
             Refresh();
             if (launch.IsOpen) { launch.Close(); launch.Open(); }
         }
-        private void OnLanguageChanged() { if (village != null) Refresh(); }
+        private void OnLanguageChanged() { if (lobbyUfo != null) Refresh(); }
 
         /// <summary>튜토리얼을 아직 안 했으면 바로 튜토리얼, 아니면 출격 준비(직업·UFO 고르기).</summary>
         private void OpenLaunch()
@@ -173,7 +183,6 @@ namespace BouncyUFO
                 else if (settings.Back()) { }
                 else if (profile.Back()) { }
                 else if (launch.IsOpen) launch.Close();
-                else if (village.Decorating) village.SetDecorating(false);
                 else if (customize.IsOpen) customize.Close();
                 else if (ranking.IsOpen) ranking.Close();
                 else quitConfirm.Ask("ui.quit_confirm", AppQuit.Now);

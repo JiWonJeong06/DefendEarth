@@ -106,6 +106,9 @@ namespace BouncyUFO
             SetHint(null);
             yield return Wait(0.8f);
 
+            // 1.5) 지구 강조(11/28): 지켜야 할 것 → 몬스터가 닿으면 체력이 준다(직접 보여 줌)
+            yield return EarthStep();
+
             // 2) 몬스터 3종 (GameAssets.monsters: 떼거리형, 돌진형, 덩치형)
             var monsters = GameAssets.Instance.monsters;
             yield return Encounter(monsters[0], false, "tut.hint.ram", "tut.swarm1", "tut.swarm2", "tut.swarm3");
@@ -151,6 +154,47 @@ namespace BouncyUFO
             // 6) 끝
             yield return Say(null, 0f, "tut.end1", "tut.end2", "tut.end3", "tut.end4");
             Finish();
+        }
+
+        /// <summary>
+        /// 지구 강조: 지구(화면 아래)를 네모로 강조하고 설명 → 몬스터 하나가 지구에 닿는 걸 보여 준다(조작 잠금)
+        /// → 체력이 줄어든 것을 다시 강조. 튜토리얼에서는 지구가 부서지지 않는다.
+        /// </summary>
+        private IEnumerator EarthStep()
+        {
+            // 지구 표면 ~ 화면 맨 아래(체력 바 포함)를 감싸는 네모
+            float surface = PlayArea.EarthSurfaceY(0f);
+            float bottom = PlayArea.Bottom;
+            var focus = new GameObject("EarthFocus").transform;
+            focus.SetParent(transform, false);
+            focus.position = new Vector3(0f, (surface + bottom) * 0.5f, 0f);
+            float halfH = (surface - bottom) * 0.5f * Config.pixelsPerUnit + 4f;
+            var half = new Vector2(86f, Mathf.Max(14f, halfH));
+
+            yield return Say(focus, half, "tut.earth1", "tut.earth2");
+
+            // 몬스터 하나가 지구로 떨어지는 걸 보여 준다
+            var def = GameAssets.Instance.monsters[0];
+            LockControls(true);
+            float r = U(def.hitRadiusPx) * def.scale;
+            var m = waves.Spawner.SpawnAt(def, new Vector2(0f, PlayArea.Top + r), 1f, 1f);
+            if (m != null)
+            {
+                watching = m;
+                outcome = Outcome.None;
+                m.ApproachBoost = ApproachBoost;
+                SetTarget(m.transform, Mathf.Max(12f, def.hitRadiusPx * def.scale + 6f));
+                SetHint(Localization.Get("tut.hint.watch"));
+                while (outcome == Outcome.None) yield return null;
+                SetTarget(null, 0f);
+                SetHint(null);
+                watching = null;
+            }
+            yield return Wait(0.5f);
+            yield return Say(focus, half, "tut.earth3", "tut.earth4");
+            LockControls(false);
+            Destroy(focus.gameObject);
+            yield return Wait(0.5f);
         }
 
         /// <summary>몬스터 하나를 가운데 위에서 내보내 처음 보일 때 멈추고 설명, 처치할 때까지(놓치면 다시).</summary>
