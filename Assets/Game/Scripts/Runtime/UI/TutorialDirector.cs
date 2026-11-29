@@ -1,6 +1,6 @@
 using System.Collections;
-using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace BouncyUFO
 {
@@ -20,12 +20,8 @@ namespace BouncyUFO
     {
         private enum Outcome { None, Killed, Escaped }
 
-        private const int DimOrder = 1500;            // HUD(1000) 위, 확인 창(Overlay 2000) 아래
         private const float TypeSpeed = 36f;          // 글자/초
         private const float TapDelay = 0.25f;         // 글 상자가 뜨자마자 잘못 넘기지 않게
-        private const float BoxWidthPx = 168f;
-        private const float BoxHeightPx = 72f;
-        private const float HintYFromBottomPx = 104f;
         private const float ApproachBoost = 3f;       // 강조되기 전에 내려오는 속도 배율
 
         [SerializeField] private UfoController ufo;
@@ -35,15 +31,10 @@ namespace BouncyUFO
         private float U(float px) => Config.PixelsToUnits(px);
         private GameSession Session => GameSession.Instance;
 
-        private float pixelSize;
-        private readonly SpriteRenderer[] dim = new SpriteRenderer[4];
-        private readonly SpriteRenderer[] frame = new SpriteRenderer[4];
-        private Transform boxRoot;
-        private TextMeshPro boxText;
-        private TextMeshPro boxArrow;
-        private TextMeshPro hint;
-        private PixelButton skipButton;
-        private ConfirmPanel skipConfirm;
+        [Tooltip("장면의 Tutorial_UI(Canvas 프리팹, 메뉴 UI 공사 > 4-2가 넣음)")]
+        [SerializeField] private TutorialView view;
+        private RectTransform overlay;
+        private UIConfirmPanel skipConfirm;
         private TapInput input;
 
         private Transform target;
@@ -56,7 +47,6 @@ namespace BouncyUFO
         private float typed;
         private int lineLength;
         private float openedAt;
-        private int dialogLayer = -1;
 
         private bool movedLeft;
         private bool movedRight;
@@ -68,9 +58,15 @@ namespace BouncyUFO
 
         private void Start()
         {
-            if (!SceneFlow.IsTutorial) { gameObject.SetActive(false); return; }
+            if (!SceneFlow.IsTutorial)
+            {
+                if (view == null) view = FindAnyObjectByType<TutorialView>(FindObjectsInactive.Include);
+                if (view != null) view.gameObject.SetActive(false);
+                gameObject.SetActive(false);
+                return;
+            }
             if (waves != null) waves.Scripted = true;
-            BuildOverlay();
+            BindView();
 
             input = TapInput.Main;
             if (input != null) input.Released += OnTap;
@@ -358,26 +354,27 @@ namespace BouncyUFO
             dimOn = true;
             SetTarget(focus, halfPx);
             SetHint(null);
-            if (Session != null) Session.Pause();
-            dialogLayer = UiLayer.Push();      // 뒤의 버튼(일시정지)은 막고
-            skipButton.Layer = dialogLayer;     // 건너뛰기만 누를 수 있게
+            if (Session != null) Session.Pause(); // 뒤 버튼은 어두운 판(dims)이 막고, 건너뛰기만 위에 남는다
 
             // 강조한 것과 겹치지 않게: 아래쪽을 강조하면 글 상자는 위, 위쪽이면 아래
-            float y = focus == null ? 0f : (focus.position.y < 0f ? 40f : -36f);
-            boxRoot.position = new Vector3(0f, U(y), 0f);
-            boxRoot.gameObject.SetActive(true);
+            if (view != null && view.box != null)
+            {
+                view.box.anchoredPosition = new Vector2(view.box.anchoredPosition.x, focus == null ? 0f : (focus.position.y < 0f ? view.boxYHigh : view.boxYLow));
+                view.box.gameObject.SetActive(true);
+            }
             ShowLine();
         }
 
         private void ShowLine()
         {
-            GameText.SetKey(boxText, lines[lineIndex]);
-            boxText.maxVisibleCharacters = 0;
-            boxText.ForceMeshUpdate();
-            lineLength = boxText.textInfo.characterCount;
             typed = 0f;
             openedAt = Time.unscaledTime;
-            boxArrow.gameObject.SetActive(false);
+            if (view == null || view.text == null) { lineLength = 0; return; }
+            view.text.text = Localization.Get(lines[lineIndex]);
+            view.text.maxVisibleCharacters = 0;
+            view.text.ForceMeshUpdate();
+            lineLength = view.text.textInfo.characterCount;
+            if (view.arrow != null) view.arrow.gameObject.SetActive(false);
         }
 
         private void CloseDialog()
@@ -385,9 +382,7 @@ namespace BouncyUFO
             dialogOpen = false;
             dimOn = false;
             SetTarget(null, Vector2.zero);
-            boxRoot.gameObject.SetActive(false);
-            UiLayer.Pop(dialogLayer);
-            skipButton.Layer = 0;
+            if (view != null && view.box != null) view.box.gameObject.SetActive(false);
             if (Session != null) Session.Resume();
         }
 
@@ -395,7 +390,7 @@ namespace BouncyUFO
         {
             if (!dialogOpen || finished) return;
             if (skipConfirm != null && skipConfirm.IsOpen) return;
-            if (PixelButton.AnyAt(pos)) return; // 건너뛰기 버튼
+            if (OnSkipButton(pos)) return; // 건너뛰기 버튼
             if (Time.unscaledTime - openedAt < TapDelay) return;
 
             if (typed < lineLength) { typed = lineLength; return; } // 타이핑 중이면 한 번에 다 보이기
@@ -408,7 +403,9 @@ namespace BouncyUFO
 
         private void OnSkipClicked()
         {
-            if (finished || skipConfirm.IsOpen) return;
+            if (finished) return;
+            if (skipConfirm == null) { Finish(); return; }
+            if (skipConfirm.IsOpen) return;
             if (Session != null) Session.Pause();
             skipConfirm.Ask("tut.skip_confirm", Finish);
         }
@@ -419,55 +416,30 @@ namespace BouncyUFO
             openedAt = Time.unscaledTime; // '아니요'를 누른 손가락으로 글 상자가 넘어가지 않게
         }
 
-        // ================= 화면 만들기 =================
-
-        private void BuildOverlay()
+        /// <summary>그 화면 위치가 건너뛰기 버튼 위인지(그 탭으로 글 상자를 넘기지 않게).</summary>
+        private bool OnSkipButton(Vector2 screen)
         {
-            var a = GameAssets.Instance;
-            pixelSize = a.pixelSprite.bounds.size.x;
+            if (view == null || view.skip == null || !view.skip.gameObject.activeInHierarchy) return false;
+            var canvas = view.skip.GetComponentInParent<Canvas>();
+            var uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            return RectTransformUtility.RectangleContainsScreenPoint((RectTransform)view.skip.transform, screen, uiCam);
+        }
 
-            for (int i = 0; i < 4; i++)
-            {
-                dim[i] = a.CreateSprite("Dim", a.pixelSprite, DimOrder, transform);
-                dim[i].color = new Color(0f, 0f, 0.04f, 0.62f);
-                frame[i] = a.CreateSprite("Highlight", a.pixelSprite, DimOrder + 1, transform);
-                frame[i].color = new Color(1f, 0.9f, 0.3f);
-            }
+        // ================= 화면(Canvas 프리팹 Tutorial_UI, 11/29 4-2) =================
 
-            boxRoot = new GameObject("TextBox").transform;
-            boxRoot.SetParent(transform, false);
-            var border = a.CreateSprite("Border", a.pixelSprite, DimOrder + 2, boxRoot);
-            border.color = new Color(0.45f, 0.6f, 1f);
-            border.transform.localScale = new Vector3(U(BoxWidthPx) / pixelSize, U(BoxHeightPx) / pixelSize, 1f);
-            var back = a.CreateSprite("Back", a.pixelSprite, DimOrder + 3, boxRoot);
-            back.color = new Color(0.06f, 0.07f, 0.15f);
-            back.transform.localScale = new Vector3(U(BoxWidthPx - 4f) / pixelSize, U(BoxHeightPx - 4f) / pixelSize, 1f);
-
-            float textWidth = BoxWidthPx - 14f;
-            boxText = GameText.Create("Text", boxRoot, GameText.Style.Body, DimOrder + 4, TextAlignmentOptions.TopLeft, textWidth, true);
-            // 글 상자 칸 높이는 64픽셀(4유닛), 위쪽 맞춤 → 글자 위 끝이 상자 위에서 7픽셀 아래
-            boxText.transform.localPosition = new Vector3(0f, U(BoxHeightPx * 0.5f - 7f - 32f), 0f);
-            boxArrow = GameText.Create("Next", boxRoot, GameText.Style.Body, DimOrder + 4);
-            GameText.SetPlain(boxArrow, "▼");
-            boxArrow.color = new Color(1f, 0.9f, 0.3f);
-            boxArrow.transform.localPosition = new Vector3(U(BoxWidthPx * 0.5f - 9f), U(-BoxHeightPx * 0.5f + 8f), 0f);
-            boxRoot.gameObject.SetActive(false);
-
-            hint = GameText.Create("Hint", transform, GameText.Style.Body, SortOrder.Hud + 10, TextAlignmentOptions.Center, 170f, true);
-            hint.transform.position = new Vector3(0f, PlayArea.Bottom + U(HintYFromBottomPx), 0f);
-            hint.color = new Color(1f, 0.9f, 0.45f);
-            hint.gameObject.SetActive(false);
-
-            // 오른쪽 위, 일시정지 버튼 아래
-            float halfW = Config.playAreaPixels.x * 0.5f;
-            float halfH = Config.playAreaPixels.y * 0.5f;
-            skipButton = PixelButton.Create("Skip", transform, new Vector2(halfW - 25f, halfH - 36f), new Vector2(44f, 13f),
-                "tut.skip", new Color(0.35f, 0.4f, 0.6f), DimOrder + 10, 0, GameText.Style.Body);
-            skipButton.Clicked += OnSkipClicked;
-            skipConfirm = ConfirmPanel.Create(transform, SortOrder.Overlay);
-            skipConfirm.Closed += OnSkipConfirmClosed;
-
-            LayoutOverlay();
+        private void BindView()
+        {
+            if (view == null) view = FindAnyObjectByType<TutorialView>(FindObjectsInactive.Include);
+            if (view == null) { Debug.LogError("[Bouncy UFO] Tutorial_UI가 장면에 없어요. 메뉴 Bouncy UFO > UI 공사 > 4-2를 눌러 주세요."); return; }
+            view.gameObject.SetActive(true);
+            overlay = (RectTransform)view.transform;
+            foreach (var d in view.dims) if (d != null) d.gameObject.SetActive(false);
+            foreach (var f in view.frames) if (f != null) f.gameObject.SetActive(false);
+            if (view.box != null) view.box.gameObject.SetActive(false);
+            if (view.hint != null) view.hint.gameObject.SetActive(false);
+            if (view.skip != null) view.skip.onClick.AddListener(OnSkipClicked);
+            skipConfirm = UIPanel.Find<UIConfirmPanel>();
+            if (skipConfirm != null) skipConfirm.Closed += OnSkipConfirmClosed;
         }
 
         private void SetTarget(Transform t, float halfPx) => SetTarget(t, new Vector2(halfPx, halfPx));
@@ -480,15 +452,16 @@ namespace BouncyUFO
 
         private void SetHint(string text)
         {
-            if (string.IsNullOrEmpty(text)) { hint.gameObject.SetActive(false); return; }
-            hint.gameObject.SetActive(true);
-            GameText.SetPlain(hint, text);
+            if (view == null || view.hint == null) return;
+            if (string.IsNullOrEmpty(text)) { view.hint.gameObject.SetActive(false); return; }
+            view.hint.gameObject.SetActive(true);
+            view.hint.text = text;
         }
 
         private void Update()
         {
-            if (finished) return;
-            if (dialogOpen)
+            if (finished || view == null) return;
+            if (dialogOpen && view.text != null)
             {
                 if (typed < lineLength)
                 {
@@ -496,11 +469,11 @@ namespace BouncyUFO
                     typed = Mathf.Min(lineLength, typed + TypeSpeed * Time.unscaledDeltaTime);
                     if (Mathf.FloorToInt(typed) > before) Sound.Play(Sfx.Click, 1.6f, 0.25f); // 타자 소리
                 }
-                boxText.maxVisibleCharacters = Mathf.FloorToInt(typed);
+                view.text.maxVisibleCharacters = Mathf.FloorToInt(typed);
                 bool done = typed >= lineLength;
-                boxArrow.gameObject.SetActive(done && Mathf.PingPong(Time.unscaledTime * 2.5f, 1f) > 0.4f);
+                if (view.arrow != null) view.arrow.gameObject.SetActive(done && Mathf.PingPong(Time.unscaledTime * 2.5f, 1f) > 0.4f);
             }
-            if (hint.gameObject.activeSelf) hint.alpha = 0.65f + 0.35f * Mathf.PingPong(Time.unscaledTime * 1.5f, 1f);
+            if (view.hint != null && view.hint.gameObject.activeSelf) view.hint.alpha = 0.65f + 0.35f * Mathf.PingPong(Time.unscaledTime * 1.5f, 1f);
         }
 
         private void LateUpdate()
@@ -508,47 +481,63 @@ namespace BouncyUFO
             if (!finished) LayoutOverlay();
         }
 
+        /// <summary>게임 세상 좌표 → Tutorial_UI 안 좌표.</summary>
+        private Vector2 ToOverlay(Vector3 world)
+        {
+            var cam = PlayAreaCamera.Main != null ? PlayAreaCamera.Main.Camera : Camera.main;
+            var canvas = overlay.GetComponentInParent<Canvas>();
+            var uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            Vector2 screen = cam != null ? (Vector2)cam.WorldToScreenPoint(world) : Vector2.zero;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, screen, uiCam, out var local);
+            return local;
+        }
+
         /// <summary>어둡게 덮는 4장(구멍 둘레)과 노란 네모 테두리를 강조 대상에 맞춘다.</summary>
         private void LayoutOverlay()
         {
+            if (view == null || overlay == null) return;
             bool hasTarget = target != null && target.gameObject.activeInHierarchy;
-            float onePx = U(1f);
-            float cx = 0f, cy = -100f, hx = 0f, hy = 0f;
+            var r = overlay.rect;
+            float x0 = 0f, x1 = 0f, y0 = r.yMin - 10f, y1 = r.yMin - 10f;
             if (hasTarget)
             {
-                // 도트 칸에 맞춘다
-                cx = Mathf.Round(target.position.x / onePx) * onePx;
-                cy = Mathf.Round(target.position.y / onePx) * onePx;
-                hx = U(targetHalfPx.x);
-                hy = U(targetHalfPx.y);
+                // 도트 칸에 맞춘 세상 좌표 → UI 좌표
+                float onePx = U(1f);
+                float cx = Mathf.Round(target.position.x / onePx) * onePx;
+                float cy = Mathf.Round(target.position.y / onePx) * onePx;
+                Vector2 a = ToOverlay(new Vector3(cx - U(targetHalfPx.x), cy - U(targetHalfPx.y), 0f));
+                Vector2 b = ToOverlay(new Vector3(cx + U(targetHalfPx.x), cy + U(targetHalfPx.y), 0f));
+                x0 = a.x; y0 = a.y; x1 = b.x; y1 = b.y;
             }
-            const float far = 40f;
-            for (int i = 0; i < 4; i++) dim[i].gameObject.SetActive(dimOn);
-            if (dimOn)
+            float far = Mathf.Max(r.width, r.height) * 2f;
+            for (int i = 0; i < view.dims.Length; i++) if (view.dims[i] != null) view.dims[i].gameObject.SetActive(dimOn);
+            if (dimOn && view.dims.Length >= 4)
             {
-                Place(dim[0], -far, far, cy + hy, far);        // 위
-                Place(dim[1], -far, far, -far, cy - hy);       // 아래
-                Place(dim[2], -far, cx - hx, cy - hy, cy + hy); // 왼쪽
-                Place(dim[3], cx + hx, far, cy - hy, cy + hy);  // 오른쪽
+                Place(view.dims[0], -far, far, y1, far);    // 위
+                Place(view.dims[1], -far, far, -far, y0);   // 아래
+                Place(view.dims[2], -far, x0, y0, y1);      // 왼쪽
+                Place(view.dims[3], x1, far, y0, y1);       // 오른쪽
             }
 
             bool showFrame = hasTarget && Mathf.PingPong(Time.unscaledTime * 3f, 1f) > 0.25f;
-            for (int i = 0; i < 4; i++) frame[i].gameObject.SetActive(showFrame);
-            if (showFrame)
+            for (int i = 0; i < view.frames.Length; i++) if (view.frames[i] != null) view.frames[i].gameObject.SetActive(showFrame);
+            if (showFrame && view.frames.Length >= 4)
             {
-                float ex = hx + onePx, ey = hy + onePx;
-                Place(frame[0], cx - ex, cx + ex, cy + hy, cy + ey);
-                Place(frame[1], cx - ex, cx + ex, cy - ey, cy - hy);
-                Place(frame[2], cx - ex, cx - hx, cy - hy, cy + hy);
-                Place(frame[3], cx + hx, cx + ex, cy - hy, cy + hy);
+                float t = view.frameThickness;
+                Place(view.frames[0], x0 - t, x1 + t, y1, y1 + t);
+                Place(view.frames[1], x0 - t, x1 + t, y0 - t, y0);
+                Place(view.frames[2], x0 - t, x0, y0, y1);
+                Place(view.frames[3], x1, x1 + t, y0, y1);
             }
         }
 
-        private void Place(SpriteRenderer sr, float x0, float x1, float y0, float y1)
+        private static void Place(Image img, float x0, float x1, float y0, float y1)
         {
-            float w = Mathf.Max(0f, x1 - x0), hgt = Mathf.Max(0f, y1 - y0);
-            sr.transform.position = new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, 0f);
-            sr.transform.localScale = new Vector3(w / pixelSize, hgt / pixelSize, 1f);
+            if (img == null) return;
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2((x0 + x1) * 0.5f, (y0 + y1) * 0.5f);
+            rt.sizeDelta = new Vector2(Mathf.Max(0f, x1 - x0), Mathf.Max(0f, y1 - y0));
         }
     }
 }

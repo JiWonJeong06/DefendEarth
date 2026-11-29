@@ -17,6 +17,9 @@ namespace BouncyUFO
 
         public static Language Current { get; private set; } = FromSystem();
 
+        /// <summary>번역표를 읽었는지(프리팹 미리보기 장면처럼 안 읽었으면 글자를 그대로 둔다).</summary>
+        public static bool IsLoaded => table.Count > 0;
+
         /// <summary>언어가 바뀜. 화면 글자들이 듣고 다시 그린다.</summary>
         public static event Action Changed;
 

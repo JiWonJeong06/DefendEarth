@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: meteor.gold
   sprite: {fileID: 7129955587444015200, guid: 7d0cbfe5160fb8a438a4501fb2dca282, type: 3}
   colorVariants: []
+  prefab: {fileID: 1081666925899289141, guid: e7d40154d9ac1594093c06225bdd62d5, type: 3}
   scale: 1
   hitRadiusPx: 7
   maxHp: 1

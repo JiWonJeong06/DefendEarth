@@ -44,7 +44,7 @@ namespace BouncyUFO
                 if (IsLatinOrDigit(c) || IsHangul(c) || IsKana(c)) continue;
                 if (IsKanji(c))
                 {
-                    if (!GameText.HasGlyph(c)) return "nick.err.font";
+                    if (!HasGlyph(c)) return "nick.err.font";
                     continue;
                 }
                 return "nick.err.char";
@@ -56,6 +56,13 @@ namespace BouncyUFO
         }
 
         /// <summary>저장된 닉네임(없으면 빈 문자열).</summary>
+        /// <summary>화면 글꼴(주아 + 대신 그리는 M PLUS)에 이 글자가 있는지(없으면 □로 나온다).</summary>
+        public static bool HasGlyph(char c)
+        {
+            var f = GameAssets.Instance != null ? GameAssets.Instance.textFont : null;
+            return f == null || f.HasCharacter(c, true, true);
+        }
+
         public static string Current => SaveSystem.Data.nickname ?? string.Empty;
         public static bool IsSet => !string.IsNullOrEmpty(SaveSystem.Data.nickname);
     }

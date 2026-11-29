@@ -90,7 +90,7 @@ namespace BouncyUFO
         private float bonusGoldTimer;
         private float bonusGemTimer;
         private bool bossKilledAll;
-        private ShopUI shop;
+        private UIShopPanel shop;
 
         private GameConfig Config => PlayArea.Config;
         private int Stage => Stages.StageOf(RoundIndex);
@@ -122,7 +122,9 @@ namespace BouncyUFO
             phaseTimer = 1f;
             meteorTimer = NextMeteorDelay();
             diamondTimer = NextDiamondDelay();
-            shop = ShopUI.Create(transform, SortOrder.Overlay + 10, levels);
+            shop = UIPanel.Find<UIShopPanel>(); // Canvas 프리팹 Shop_UI(11/29 4-2)
+            if (shop != null) shop.levels = levels;
+            else Debug.LogError("[Bouncy UFO] Shop_UI가 장면에 없어요. 메뉴 Bouncy UFO > UI 공사 > 4-2를 눌러 주세요.");
         }
 
         private void Update()

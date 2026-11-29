@@ -67,6 +67,8 @@ namespace BouncyUFO
         public Sprite sprite;
         [Tooltip("같은 몬스터의 다른 색 그림들. 나올 때마다 이 중 하나를 고른다(비어 있으면 sprite)")]
         public Sprite[] colorVariants = new Sprite[0];
+        [Tooltip("11/29 5단계: 이 몬스터의 프리팹(Assets/Game/Prefabs/Objects/Monsters). 비우면 코드가 그림 하나로 만든다")]
+        public GameObject prefab;
         [Tooltip("그림 크기 배율. 도트가 깨지지 않게 1, 2 같은 정수로")]
         public float scale = 1f;
         [Tooltip("판정 반지름(기준 픽셀, 배율 적용 전)")]

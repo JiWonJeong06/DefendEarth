@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace BouncyUFO.EditorTools
 {
     /// <summary>
-    /// 메뉴 [Bouncy UFO > Build All Scenes] 한 번으로 5개 씬(타이틀·로비·로딩·게임·결과)을 새로 만들고
+    /// 메뉴 [Bouncy UFO > 데이터 새로고침](11/29 6단계, 옛 Build All Scenes): 장면이 없으면 만들고, 있으면 데이터만 새로고침하며
     /// 빌드 목록에 순서대로 넣는다. 씬 파일을 손으로 고치지 않고 코드로 다시 만들 수 있게 해 두었다.
     /// </summary>
     public static class GameSceneBuilder
@@ -96,27 +96,67 @@ namespace BouncyUFO.EditorTools
 
         private static Material spriteMat;
 
-        [MenuItem("Bouncy UFO/Build All Scenes")]
+        [MenuItem("Bouncy UFO/데이터 새로고침")] // 11/29 6단계: 옛 Build All Scenes
         public static void BuildAll()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             if (!EditorUtility.DisplayDialog("Bouncy UFO",
-                    "5개 씬(Title, Lobby, Loading, Game, Result)을 새로 만들까요?\n있던 씬 파일은 덮어씁니다.", "새로 만들기", "취소"))
+                    "데이터를 새로고침할까요?\n그림 시트·몬스터·증강·설정 데이터를 다시 연결해요. 장면과 프리팹(손본 것)은 그대로예요.\n(장면 파일이 없으면 그 장면만 새로 만들어요)", "새로고침", "취소"))
                 return;
 
-            BuildScene(SceneFlow.Title, BuildTitle);
-            BuildScene(SceneFlow.Lobby, BuildLobby);
-            BuildScene(SceneFlow.Loading, BuildLoading);
-            BuildScene(SceneFlow.Game, BuildGame);
-            BuildScene(SceneFlow.Result, BuildResult);
+            // 게임 물체 프리팹 중 없는 것만 다시 만든다(지웠거나 깨진 것, 11/29). 있는 건 안 건드림
+            {
+                var cfg = LoadOrCreateConfig();
+                PlayArea.Init(cfg);
+                spriteMat = AssetDatabase.LoadAssetAtPath<Material>(SpriteMaterialPath);
+                BuildObjectPrefabs(cfg, out _);
+            }
+            // 11/29 프리팹 UI 2단계: Canvas 화면이 들어간 장면은 사람이 손보는 장면이라 다시 만들지 않는다
+            BuildOrRefresh(SceneFlow.Title, BuildTitle);
+            BuildOrRefresh(SceneFlow.Lobby, BuildLobby);
+            BuildOrRefresh(SceneFlow.Loading, BuildLoading);
+            BuildOrRefresh(SceneFlow.Game, BuildGame); // 11/29 5단계: Game 장면도 손보는 장면(사용자 결정)
+            BuildOrRefresh(SceneFlow.Result, BuildResult);
             AppIconSetup.Apply(); // 앱 아이콘(도트 지구)
 
             EditorBuildSettings.scenes = SceneOrder.Select(n => new EditorBuildSettingsScene(SceneFolder + n + ".unity", true)).ToArray();
             EditorSceneManager.OpenScene(SceneFolder + SceneFlow.Title + ".unity");
-            Debug.Log("[Bouncy UFO] 5개 씬을 만들고 빌드 목록에 넣었습니다. Title 씬에서 Play 하세요.");
+            Debug.Log("[Bouncy UFO] 데이터를 새로고침했어요(장면 5개·빌드 목록). Title 씬에서 Play 하세요.");
         }
 
-        private static void BuildScene(string name, System.Action<GameConfig, TapInput> content)
+        /// <summary>
+        /// 장면에 Canvas UI(UICanvasCamera)가 이미 있으면 = 사람이 손보는 장면: 데이터(GameRoot 설정·GameAssets 그림)만 새로고침하고 없는 UI만 채운다.
+        /// 없으면 새로 만들고 화면 프리팹을 넣는다.
+        /// </summary>
+        private static void BuildOrRefresh(string name, System.Action<GameConfig, TapInput> content)
+        {
+            string path = SceneFolder + name + ".unity";
+            if (System.IO.File.Exists(path))
+            {
+                Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                if (Object.FindAnyObjectByType<UICanvasCamera>(FindObjectsInactive.Include) != null)
+                {
+                    GameConfig config = LoadOrCreateConfig();
+                    PlayArea.Init(config);
+                    spriteMat = AssetDatabase.LoadAssetAtPath<Material>(SpriteMaterialPath);
+                    var root = Object.FindAnyObjectByType<GameRoot>(FindObjectsInactive.Include);
+                    if (root != null) SetField(root, "config", config);
+                    var assets = Object.FindAnyObjectByType<GameAssets>(FindObjectsInactive.Include);
+                    if (assets != null) { FillAssets(assets); EditorUtility.SetDirty(assets); }
+                    UIScreensBuilder.InstallInOpenScene(name);
+                    // 지운 스크립트가 붙어 있던 자리(Missing Script) 정리(11/29 6단계: 옛 UILegacyGuard 등)
+                    foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+                        if (go.scene == scene) GameObjectUtility.RemoveMonoBehavioursWithMissingScript(go);
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    EditorSceneManager.SaveScene(scene);
+                    Debug.Log($"[Bouncy UFO] {name}: 손본 장면이라 데이터만 새로고침했어요.");
+                    return;
+                }
+            }
+            BuildScene(name, content, true);
+        }
+
+        private static void BuildScene(string name, System.Action<GameConfig, TapInput> content, bool installScreenUi = false)
         {
             GameConfig config = LoadOrCreateConfig();
             PlayArea.Init(config);
@@ -124,6 +164,7 @@ namespace BouncyUFO.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var input = CreateCommon(config);
             content(config, input);
+            if (installScreenUi) UIScreensBuilder.InstallInOpenScene(name);
             EditorSceneManager.SaveScene(scene, SceneFolder + name + ".unity");
         }
 
@@ -134,6 +175,16 @@ namespace BouncyUFO.EditorTools
             var root = rootGo.AddComponent<GameRoot>();
             SetField(root, "config", config);
             var assets = rootGo.AddComponent<GameAssets>();
+            FillAssets(assets);
+
+            // 카메라: 플레이 영역 전체가 보이게(정수 배율 도트)
+            CreateCamera(config);
+            return CreateBackgroundAndInput();
+        }
+
+        /// <summary>그림·글꼴·데이터 연결(모든 씬 공통). 손본 장면을 새로고침할 때도 이것만 다시 부른다.</summary>
+        private static void FillAssets(GameAssets assets)
+        {
             ReimportFolder(SheetPath); // 시트 자르기(SheetImporter)가 확실히 적용되게
             assets.sparkSprite = Sheet(EffectSheet, 0, 0);
             assets.pixelSprite = LoadSprite(ArtPath + "Pixel.png");
@@ -151,12 +202,8 @@ namespace BouncyUFO.EditorTools
             assets.cards = LoadOrCreateCards();
             RelinkArt(assets);
             assets.strings = AssetDatabase.LoadAssetAtPath<TextAsset>(StringsPath);
-            assets.titleFont = AssetDatabase.LoadAssetAtPath<Font>(FontPath + "Galmuri11.ttf");
-            assets.bodyFont = AssetDatabase.LoadAssetAtPath<Font>(FontPath + "Galmuri9.ttf");
-            assets.textShader = AssetDatabase.LoadAssetAtPath<Shader>(TextShaderPath);
-            assets.uiFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/Jua/Jua-Regular.ttf");
-            assets.uiFontJapanese = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/MPLUSRounded1c/MPLUSRounded1c-Bold.ttf");
-            if (assets.uiFont == null || assets.uiFontJapanese == null) Debug.LogWarning("[Bouncy UFO] 둥근 글꼴을 찾지 못했습니다: Assets/Art/Fonts/Jua, MPLUSRounded1c");
+            assets.textFont = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(UIKitBuilder.JuaFontPath);
+            if (assets.textFont == null) Debug.LogWarning("[Bouncy UFO] 글꼴 에셋이 없습니다: " + UIKitBuilder.JuaFontPath + " (UI 공사 > 1 메뉴)");
             assets.fontLicense = AssetDatabase.LoadAssetAtPath<TextAsset>(FontPath + "Galmuri-OFL.txt");
             assets.extraFontLicenses = new[]
             {
@@ -176,6 +223,11 @@ namespace BouncyUFO.EditorTools
             assets.ufoSprite = assets.ufoSprites[0];
             assets.diamondSprite = Sheet(CurrencySheet, 0, 1);
             assets.shopShipSprite = Sheet(ShopShipSheet, 0, 0);
+            // 11/29 5단계: 게임 물체 프리팹(없으면 비워 두고 코드가 만든다)
+            assets.bulletPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ObjectFolder + "/Bullet.prefab");
+            assets.monsterShotPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ObjectFolder + "/MonsterShot.prefab");
+            assets.bombPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ObjectFolder + "/Bomb.prefab");
+            assets.shopShipPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ObjectFolder + "/ShopShip.prefab");
             assets.iconRanking = Sheet(IconSheet, 0, 0);
             assets.iconSettings = Sheet(IconSheet, 0, 1);
             assets.iconDex = Sheet(IconSheet, 0, 3);
@@ -184,12 +236,7 @@ namespace BouncyUFO.EditorTools
             assets.buildingTower = Sheet(BuildingSheet, 0, 1);
             assets.decoSprites = SheetRow(DecoSheet, 0, 6); // 바위·깃발·안테나·가로등·달 식물·작은 돔
             assets.earthSprite = FindSprite(EarthSheetPath, "Earth-Star_0");
-            assets.loadingBarFrame = FindSprite(UiSheetPath, "UI_3");
-            assets.loadingBarFill = FindSprite(UiSheetPath, "UI_4");
-            assets.loadingBarEmpty = FindSprite(UiSheetPath, "UI_5");
             assets.shardSprite = Sheet(CurrencySheet, 0, 4);
-            assets.joystickBase = FindSprite(UiSheetPath, "UI_0");
-            assets.joystickKnob = FindSprite(UiSheetPath, "UI_1");
             assets.starSprite = FindSprite(EarthSheetPath, "Earth-Star_2");
             // 캐릭터 시트: 줄마다 한 부품(r0 몸통, r1 뒷머리, r2 앞머리, r3 눈, r4 옷, r5 머리 장식)
             assets.charBody = Sheet(CharacterSheet, 0, 0);
@@ -199,11 +246,11 @@ namespace BouncyUFO.EditorTools
             assets.charOutfits = SheetRow(CharacterSheet, 4, 4);
             assets.charHeadwear = SheetRow(CharacterSheet, 5, 4);             // 여우 귀, 토끼 귀, 고글, 모자
             assets.charHeadwearUsesHairColor = new[] { true, true, false, false }; // 동물 귀는 머리색
-            if (assets.titleFont == null || assets.bodyFont == null || assets.textShader == null)
-                Debug.LogWarning("[Bouncy UFO] 폰트나 글자 셰이더를 찾지 못했습니다. Assets/Art/Fonts/Galmuri, " + TextShaderPath + " 확인");
             if (assets.strings == null) Debug.LogWarning("[Bouncy UFO] 번역표가 없습니다: " + StringsPath);
+        }
 
-            // 카메라: 플레이 영역 전체가 보이게(정수 배율 도트)
+        private static void CreateCamera(GameConfig config)
+        {
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             camGo.transform.position = new Vector3(0f, 0f, -10f);
             var cam = camGo.AddComponent<Camera>();
@@ -221,7 +268,10 @@ namespace BouncyUFO.EditorTools
             var camData = camGo.GetComponent<UniversalAdditionalCameraData>();
             if (camData == null) camData = camGo.AddComponent<UniversalAdditionalCameraData>();
             camData.renderPostProcessing = true;
+        }
 
+        private static TapInput CreateBackgroundAndInput()
+        {
             // 플레이 영역 배경 (여백과 구분되는 남색)
             Sprite bgSprite = FindSprite(EarthSheetPath, "Earth-Star_9");
             var bg = CreateSprite("PlayAreaBackground", bgSprite, spriteMat, SortOrder.Background);
@@ -245,22 +295,20 @@ namespace BouncyUFO.EditorTools
             var session = GameObject.Find("GameRoot").AddComponent<GameSession>();
             new GameObject("Effects").AddComponent<Effects>();
 
-            // 지구 (화면 아래를 꽉 채우고 윗부분만 보이는 큰 지구, 스스로 돈다) + 체력 바
+            // 지구 (화면 아래를 꽉 채우고 윗부분만 보이는 큰 지구, 스스로 돈다). 체력 바는 Game_HUD(Canvas, 11/29 4-1)
             var earthGo = new GameObject("Earth");
             var earth = earthGo.AddComponent<Earth>();
             SetField(session, "earth", earth);
-            var bar = new GameObject("EarthHealthBar").AddComponent<EarthHealthBar>();
-            SetField(bar, "earth", earth);
 
-            // UFO (좌우 이동 + 자동 발사·탄창·장전 + 통통 연출, 11/29)
-            var ufo = new GameObject("UFO");
-            var controller = ufo.AddComponent<UfoController>();
-            var visual = CreateSprite("Visual", Sheet(PlayerUfo48Sheet, 0, 0), spriteMat, SortOrder.Ufo);
-            visual.transform.SetParent(ufo.transform, false);
-            visual.transform.localScale = Vector3.one * config.ufoVisualScale; // 11/29: 0.8배(통통 연출은 이 크기를 기준으로)
-            var squash = visual.AddComponent<SquashStretch>();
+            // UFO (좌우 이동 + 자동 발사·탄창·장전 + 통통 연출, 11/29). 5단계: 프리팹 UFO.prefab이 있으면 그것을 놓는다
+            GameObject ufo;
+            var ufoPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ObjectFolder + "/UFO.prefab");
+            if (ufoPrefab != null) ufo = (GameObject)PrefabUtility.InstantiatePrefab(ufoPrefab);
+            else ufo = MakeUfo(config);
+            ufo.name = "UFO";
+            var controller = ufo.GetComponent<UfoController>();
+            var squash = ufo.GetComponentInChildren<SquashStretch>();
             SetField(controller, "input", input);
-            SetField(controller, "visual", squash);
             ufo.transform.position = new Vector3(0f, PlayArea.Bottom + config.PixelsToUnits(config.ufoHeightFromBottomPx), 0f);
             new GameObject("Bullets").AddComponent<Bullets>();
             new GameObject("MonsterShots").AddComponent<MonsterShots>(); // 수수·투투·레레 투사체
@@ -271,7 +319,7 @@ namespace BouncyUFO.EditorTools
             volume.isGlobal = true;
             volume.sharedProfile = LoadOrCreateBloomProfile();
             bloomGo.AddComponent<NeonBloom>();
-            new GameObject("MoveButtons").AddComponent<MoveButtons>(); // 아래 줄 양 끝 좌우 버튼
+            // 조이스틱·발사 버튼(MoveButtons)은 Game_HUD(Canvas, 11/29 4-1)
 
             // 몬스터 등장
             var spawner = new GameObject("MonsterSpawner").AddComponent<MonsterSpawner>();
@@ -283,11 +331,7 @@ namespace BouncyUFO.EditorTools
             SetField(waves, "warning", warning);
             SetField(waves, "gold", gold);
 
-            // 위쪽 표시: 골드·점수·웨이브, 보스 체력 바
-            var hud = new GameObject("TopHud").AddComponent<TopHud>();
-            SetField(hud, "waves", waves);
-            var bossBar = new GameObject("BossHealthBar").AddComponent<BossHealthBar>();
-            SetField(bossBar, "waves", waves);
+            // 위쪽 표시(골드·점수·라운드·콤보·보스 바)는 Game_HUD(Canvas, 11/29 4-1)
 
             // 판 안 성장: 경험치·레벨업 카드
             var levels = new GameObject("LevelSystem").AddComponent<LevelSystem>();
@@ -300,7 +344,7 @@ namespace BouncyUFO.EditorTools
             var tutorial = new GameObject("TutorialDirector").AddComponent<TutorialDirector>();
             SetField(tutorial, "ufo", controller);
             SetField(tutorial, "waves", waves);
-            new GameObject("PauseMenu").AddComponent<PauseMenu>();
+            // 일시정지(PauseMenu)는 Canvas 프리팹 Pause_UI(11/29 4-2)
         }
 
         /// <summary>
@@ -1007,6 +1051,166 @@ namespace BouncyUFO.EditorTools
             var sprite = AssetDatabase.LoadAllAssetsAtPath(sheetPath).OfType<Sprite>().FirstOrDefault(s => s.name == name);
             if (sprite == null) Debug.LogWarning($"[Bouncy UFO] 스프라이트를 찾지 못했습니다: {sheetPath} / {name}");
             return sprite;
+        }
+
+        // ================= 5단계: 게임 물체 프리팹 (11/29) =================
+
+        public const string ObjectFolder = "Assets/Game/Prefabs/Objects";
+        public const string MonsterPrefabFolder = ObjectFolder + "/Monsters";
+
+        /// <summary>
+        /// 메뉴 [Bouncy UFO > UI 공사 > 5. 게임 물체 프리팹 만들기]: UFO·총알·몬스터 투사체·폭탄·상점 우주선·몬스터마다(운석·보스 포함) 프리팹을
+        /// 없을 때만 만들고, 몬스터 데이터의 prefab 칸이 비어 있으면 연결한다. 그다음 Game 장면을 마지막으로 한 번 새로 만든다
+        /// (이후 데이터 새로고침은 Game 장면도 지키고 데이터만 새로고침).
+        /// </summary>
+        [MenuItem("Bouncy UFO/UI 공사/5. 게임 물체 프리팹 만들기")]
+        public static void BuildObjectsMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (!EditorUtility.DisplayDialog("Bouncy UFO",
+                    "게임 물체(UFO·총알·투사체·폭탄·상점 우주선·몬스터마다)를 프리팹으로 만들고,\nGame 장면을 마지막으로 한 번 새로 만들어요(장면 안에서만 고친 건 사라져요).\n이후 데이터 새로고침은 Game 장면을 다시 만들지 않아요.", "만들기", "취소"))
+                return;
+            GameConfig config = LoadOrCreateConfig();
+            PlayArea.Init(config);
+            spriteMat = AssetDatabase.LoadAssetAtPath<Material>(SpriteMaterialPath);
+            ReimportFolder(SheetPath);
+            int made = BuildObjectPrefabs(config, out int linked);
+            BuildScene(SceneFlow.Game, BuildGame, true);
+            EditorSceneManager.OpenScene(SceneFolder + SceneFlow.Game + ".unity");
+            Debug.Log($"[Bouncy UFO] 게임 물체 프리팹 새로 {made}개, 몬스터 데이터 연결 {linked}개. Game 장면을 새로 만들었어요.");
+            EditorUtility.DisplayDialog("Bouncy UFO",
+                $"게임 물체 프리팹을 만들었어요. 새로 만든 프리팹: {made}개, 몬스터 데이터에 연결: {linked}개\n\n" +
+                $"폴더 {ObjectFolder}(몬스터는 Monsters 폴더). 프리팹을 열어 그림·크기를 고쳐 보세요.\n" +
+                "몬스터는 노란 원 = 맞는 범위(데이터 hitRadiusPx). Keep Prefab Sprite를 켜면 Animator 애니메이션을 그대로 써요.", "확인");
+        }
+
+        private static void Folder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
+            Folder(parent);
+            AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
+        }
+
+        /// <summary>없을 때만 프리팹으로 저장(있으면 0, 만들면 1). 만든 장면 물체는 지운다.</summary>
+        private static int SaveObject(string path, System.Func<GameObject> make)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) return 0;
+            var go = make();
+            PrefabUtility.SaveAsPrefabAsset(go, path);
+            Object.DestroyImmediate(go);
+            return 1;
+        }
+
+        public static int BuildObjectPrefabs(GameConfig config, out int linked)
+        {
+            Folder(ObjectFolder);
+            Folder(MonsterPrefabFolder);
+            var glowMat = LoadOrCreateGlowMaterial();
+            var flashMat = LoadOrCreateFlashMaterial();
+            var pixel = LoadSprite(ArtPath + "Pixel.png");
+            float px = pixel != null ? pixel.bounds.size.x : 1f;
+            float U(float p) => config.PixelsToUnits(p);
+            int made = 0;
+
+            made += SaveObject(ObjectFolder + "/UFO.prefab", () => MakeUfo(config));
+
+            made += SaveObject(ObjectFolder + "/Bullet.prefab", () =>
+            {
+                var go = new GameObject("Bullet");
+                var glow = CreateSprite("Glow", null, glowMat, SortOrder.Ufo - 3);
+                glow.transform.SetParent(go.transform, false);
+                var core = CreateSprite("Core", null, glowMat, SortOrder.Ufo - 2);
+                core.transform.SetParent(go.transform, false);
+                var b = go.AddComponent<Bullet>();
+                SetField(b, "core", core.GetComponent<SpriteRenderer>());
+                SetField(b, "glow", glow.GetComponent<SpriteRenderer>());
+                return go;
+            });
+
+            made += SaveObject(ObjectFolder + "/MonsterShot.prefab", () =>
+            {
+                var go = CreateSprite("MonsterShot", Sheet(MonsterSheet, 8, 0), spriteMat, SortOrder.MonsterHpBar - 2);
+                var glow = CreateSprite("Glow", null, glowMat, SortOrder.MonsterHpBar - 3); // 빛은 코드가 그린 그림(실행할 때 채움)
+                glow.transform.SetParent(go.transform, false);
+                var s = go.AddComponent<MonsterShot>();
+                SetField(s, "sr", go.GetComponent<SpriteRenderer>());
+                SetField(s, "glow", glow.GetComponent<SpriteRenderer>());
+                return go;
+            });
+
+            made += SaveObject(ObjectFolder + "/Bomb.prefab", () =>
+            {
+                var go = new GameObject("Bomb");
+                var glow = CreateSprite("Glow", null, glowMat, SortOrder.Ufo - 5);
+                glow.transform.SetParent(go.transform, false);
+                var body = CreateSprite("Body", Sheet("Projectiles_16x16", 0, 2), spriteMat, SortOrder.Ufo - 4);
+                body.transform.SetParent(go.transform, false);
+                var b = go.AddComponent<BombShot>();
+                SetField(b, "glow", glow.GetComponent<SpriteRenderer>());
+                SetField(b, "body", body.GetComponent<SpriteRenderer>());
+                return go;
+            });
+
+            made += SaveObject(ObjectFolder + "/ShopShip.prefab", () =>
+            {
+                var go = new GameObject("ShopShip");
+                var ship = CreateSprite("Ship", Sheet(ShopShipSheet, 0, 0), spriteMat, SortOrder.Ufo - 2);
+                ship.transform.SetParent(go.transform, false);
+                var back = CreateSprite("TimerBack", pixel, spriteMat, SortOrder.Hud);
+                back.transform.SetParent(go.transform, false);
+                back.GetComponent<SpriteRenderer>().color = new Color(0.05f, 0.05f, 0.12f, 0.85f);
+                back.transform.localScale = new Vector3(U(30f + 2f) / px, U(4f) / px, 1f); // 타이머 너비 30픽셀(ShopShip.TimerWidthPx)
+                back.transform.localPosition = new Vector3(0f, -U(17f), 0f);
+                var fill = CreateSprite("TimerFill", pixel, spriteMat, SortOrder.Hud + 1);
+                fill.transform.SetParent(go.transform, false);
+                fill.GetComponent<SpriteRenderer>().color = new Color(1f, 0.85f, 0.35f);
+                var s = go.AddComponent<ShopShip>();
+                SetField(s, "sprite", ship.GetComponent<SpriteRenderer>());
+                SetField(s, "timerBack", back.GetComponent<SpriteRenderer>());
+                SetField(s, "timerFill", fill.GetComponent<SpriteRenderer>());
+                return go;
+            });
+
+            // 몬스터마다(일반·운석·보스 데이터 전부)
+            linked = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:MonsterDefinition", new[] { "Assets/Game/Data" }))
+            {
+                var def = AssetDatabase.LoadAssetAtPath<MonsterDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (def == null) continue;
+                string path = MonsterPrefabFolder + "/" + def.name + ".prefab";
+                made += SaveObject(path, () =>
+                {
+                    var go = new GameObject(def.name);
+                    var body = CreateSprite("Body", def.sprite, flashMat, def.kind == MonsterDefinition.Kind.Boss ? SortOrder.Boss : SortOrder.Monster);
+                    body.transform.SetParent(go.transform, false);
+                    var m = go.AddComponent<Monster>();
+                    SetField(m, "body", body.GetComponent<SpriteRenderer>());
+                    SetField(m, "data", def);
+                    return go;
+                });
+                if (def.prefab == null)
+                {
+                    def.prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    EditorUtility.SetDirty(def);
+                    linked++;
+                }
+            }
+            AssetDatabase.SaveAssets();
+            return made;
+        }
+
+        /// <summary>코드로 UFO 한 대(프리팹 원본·프리팹이 없을 때): 몸통(UfoController) + Visual(그림·통통 연출).</summary>
+        private static GameObject MakeUfo(GameConfig config)
+        {
+            var ufo = new GameObject("UFO");
+            var controller = ufo.AddComponent<UfoController>();
+            var visual = CreateSprite("Visual", Sheet(PlayerUfo48Sheet, 0, 0), spriteMat, SortOrder.Ufo);
+            visual.transform.SetParent(ufo.transform, false);
+            visual.transform.localScale = Vector3.one * config.ufoVisualScale; // 11/29: 0.8배(통통 연출은 이 크기를 기준으로)
+            var squash = visual.AddComponent<SquashStretch>();
+            SetField(controller, "visual", squash);
+            return ufo;
         }
 
         private static GameObject CreateSprite(string name, Sprite sprite, Material mat, int order)

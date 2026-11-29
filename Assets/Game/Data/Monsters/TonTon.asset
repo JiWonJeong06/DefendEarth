@@ -21,6 +21,7 @@ MonoBehaviour:
   - {fileID: 5540573035625233888, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
   - {fileID: -478351458949182966, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
   - {fileID: -1790477217751865687, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
+  prefab: {fileID: 8527030527946604668, guid: 4ba30d330f5d7ac4a8bea80146a52615, type: 3}
   scale: 1
   hitRadiusPx: 7
   maxHp: 1

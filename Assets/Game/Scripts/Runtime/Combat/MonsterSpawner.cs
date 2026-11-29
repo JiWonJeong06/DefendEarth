@@ -12,7 +12,10 @@ namespace BouncyUFO
     {
         private const int PlacementTries = 10;
 
+        // 11/29 5단계: 몬스터마다 프리팹이 달라서 프리팹마다 따로 모아 둔다(프리팹이 없는 데이터는 null 칸 = 코드가 만든 몬스터)
+        private readonly Dictionary<GameObject, ComponentPool<Monster>> pools = new Dictionary<GameObject, ComponentPool<Monster>>();
         private ComponentPool<Monster> pool;
+        private bool ready;
         private readonly List<MonsterDefinition> candidates = new List<MonsterDefinition>();
 
         private GameConfig Config => PlayArea.Config;
@@ -33,7 +36,34 @@ namespace BouncyUFO
 
         private void Start()
         {
-            pool = new ComponentPool<Monster>(CreateMonster, 32);
+            pool = new ComponentPool<Monster>(CreateMonster, 8);
+            ready = true;
+        }
+
+        /// <summary>그 데이터의 프리팹으로 만든 몬스터 하나(쉬는 것이 있으면 다시 씀).</summary>
+        private Monster Get(MonsterDefinition def)
+        {
+            var prefab = def != null ? def.prefab : null;
+            if (prefab == null || prefab.GetComponent<Monster>() == null) return pool.Get();
+            if (!pools.TryGetValue(prefab, out var p))
+            {
+                ComponentPool<Monster> created = null;
+                created = new ComponentPool<Monster>(() => CreateFromPrefab(prefab, created), 0);
+                pools[prefab] = created;
+                p = created;
+            }
+            return p.Get();
+        }
+
+        private Monster CreateFromPrefab(GameObject prefab, ComponentPool<Monster> owner)
+        {
+            var assets = GameAssets.Instance;
+            var monster = Instantiate(prefab, transform).GetComponent<Monster>();
+            var sr = monster.Body != null ? monster.Body : monster.GetComponent<SpriteRenderer>();
+            if (sr == null) sr = assets.CreateSprite("Body", null, SortOrder.Monster, monster.transform, assets.flashMaterial);
+            if (sr.sharedMaterial == null || sr.sharedMaterial != assets.flashMaterial) sr.sharedMaterial = assets.flashMaterial; // 맞을 때 하얗게 번쩍이는 재질
+            monster.Setup(sr, m => owner.Release(m));
+            return monster;
         }
 
         private Monster CreateMonster()
@@ -89,7 +119,7 @@ namespace BouncyUFO
         /// </summary>
         public bool TrySpawnGroup(MonsterDefinition def, float hpMul = 1f, float speedMul = 1f)
         {
-            if (def == null || pool == null) return false;
+            if (def == null || !ready) return false;
             if (def.special == MonsterDefinition.Special.Tentacle) return TrySpawnOnWall(def, hpMul, speedMul);
             float radius = RadiusOf(def);
             float gap = Config.MonsterGap(radius, radius);
@@ -122,7 +152,7 @@ namespace BouncyUFO
             {
                 float x = bestCenter - halfGroup + spacing * i;
                 float y = topY + (count > 1 ? Random.Range(0f, Config.PixelsToUnits(10f)) : 0f);
-                pool.Get().Spawn(def, new Vector2(x, y), phase, hpMul, speedMul);
+                Get(def).Spawn(def, new Vector2(x, y), phase, hpMul, speedMul);
             }
             return true;
         }
@@ -147,7 +177,7 @@ namespace BouncyUFO
                 foreach (var m in MonsterRegistry.Active)
                     if (m.IsAlive && Mathf.Abs(m.transform.position.x - x) < radius * 2f && Mathf.Abs(m.transform.position.y - y) < Config.PixelsToUnits(24f)) { clear = false; break; }
                 if (!clear) continue;
-                pool.Get().Spawn(def, new Vector2(x, y), 0f, hpMul, speedMul);
+                Get(def).Spawn(def, new Vector2(x, y), 0f, hpMul, speedMul);
                 return true;
             }
             return false;
@@ -156,8 +186,8 @@ namespace BouncyUFO
         /// <summary>보스처럼 정해진 자리에 하나를 내보낸다(간격 검사 없음).</summary>
         public Monster SpawnAt(MonsterDefinition def, Vector2 position, float hpMul = 1f, float speedMul = 1f)
         {
-            if (def == null || pool == null) return null;
-            var m = pool.Get();
+            if (def == null || !ready) return null;
+            var m = Get(def);
             m.Spawn(def, position, 0f, hpMul, speedMul);
             return m;
         }

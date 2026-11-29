@@ -54,6 +54,16 @@ namespace BouncyUFO
         public Sprite[] decoSprites = new Sprite[0];
         [Tooltip("웨이브가 끝나면 오는 상점 우주선")]
         public Sprite shopShipSprite;
+
+        [Header("게임 물체 프리팹 (11/29 5단계, Assets/Game/Prefabs/Objects)")]
+        [Tooltip("총알(Bullet + Core·Glow 그림)")]
+        public GameObject bulletPrefab;
+        [Tooltip("몬스터 투사체(MonsterShot + Glow)")]
+        public GameObject monsterShotPrefab;
+        [Tooltip("폭탄형 UFO 폭탄(BombShot + Body·Glow)")]
+        public GameObject bombPrefab;
+        [Tooltip("상점 우주선(ShopShip + Ship·타이머 바)")]
+        public GameObject shopShipPrefab;
         public Sprite coinSprite;
         [Tooltip("숫자 0~9 도트 그림(점수·골드 표시)")]
         public Sprite[] digitSprites = new Sprite[10];
@@ -63,17 +73,10 @@ namespace BouncyUFO
         [Tooltip("번역표 (key,ko,en,ja)")]
         public TextAsset strings;
 
-        [Header("글자 (갈무리 폰트)")]
-        [Tooltip("Galmuri11 (12픽셀): 제목·숫자")]
-        public Font titleFont;
-        [Tooltip("Galmuri9 (10픽셀): 설명")]
-        public Font bodyFont;
-        [Tooltip("TextMeshPro/Mobile/Bitmap 셰이더 (빌드에 꼭 들어가게 여기서 참조)")]
-        public Shader textShader;
-        /// <summary>11/29 사용자 결정: 화면 글자 전부 둥근 글꼴. 한글·영어 = 배민 주아체(OFL), 일본어 = M PLUS Rounded 1c Bold(OFL).
-        /// 주아에 없는 드문 한글은 갈무리(titleFont)로 채운다.</summary>
-        public Font uiFont;
-        public Font uiFontJapanese;
+        [Header("글자")]
+        /// <summary>화면 글자 글꼴(주아 SDF, 일본어는 M PLUS가 대신). 닉네임 글자 검사에 쓴다(11/29 6단계).</summary>
+        [Tooltip("Assets/Game/UI/Fonts/Jua SDF (데이터 새로고침이 연결)")]
+        public TMPro.TMP_FontAsset textFont;
 
         [Header("타이틀·로비용 (임시 그림)")]
         public Sprite ufoSprite;
@@ -84,17 +87,6 @@ namespace BouncyUFO
         public const int UfoSkinStride = 7;
         public Sprite earthSprite;
         public Sprite starSprite;
-
-        [Header("로딩바 (9칸 나누기 그림)")]
-        [Tooltip("틀(UI_3)")]
-        public Sprite loadingBarFrame;
-        [Tooltip("검정 안 채움(UI_5)")]
-        public Sprite loadingBarEmpty;
-        [Tooltip("빨강 채움(UI_4)")]
-        public Sprite loadingBarFill;
-        /// <summary>마을 조이스틱: 받침(옛 DefendEarth UI_0)·빨간 손잡이(UI_1).</summary>
-        public Sprite joystickBase;
-        public Sprite joystickKnob;
 
         [Header("캐릭터 (SD 전신, 5부품, 모두 24x36 같은 캔버스. 임시 그림)")]
         [Tooltip("몸통(흰/회색, 피부색을 입힌다)")]
@@ -125,7 +117,6 @@ namespace BouncyUFO
             Localization.SetLanguage(SaveSystem.Data.language);
         }
 
-        private void LateUpdate() => GameText.KeepCrisp();
 
         private void OnDestroy()
         {

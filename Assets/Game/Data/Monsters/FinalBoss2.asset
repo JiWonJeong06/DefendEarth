@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: monster.final2
   sprite: {fileID: -989657861207864645, guid: 2031dc88fec73534eb3c7d291c63fe83, type: 3}
   colorVariants: []
+  prefab: {fileID: 422521655698779139, guid: 5115dc00aa07dcf40a50db85be88c1e3, type: 3}
   scale: 2
   hitRadiusPx: 16
   maxHp: 55

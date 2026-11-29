@@ -16,16 +16,18 @@ namespace BouncyUFO
         private const float TimerWidthPx = 30f;
 
         private UfoController ufo;
-        private ShopUI shop;
+        private UIShopPanel shop;
         private bool noTimeout;
         private Action onGone;
         private State state;
         private float waitLeft;
         private float stopY;
         private float bob;
-        private SpriteRenderer sprite;
-        private SpriteRenderer timerBack;
-        private SpriteRenderer timerFill;
+        [Tooltip("우주선 그림")]
+        [SerializeField] private SpriteRenderer sprite;
+        [Tooltip("떠나기까지 남은 시간 바(배경·채움, 채움은 코드가 길이를 바꿈)")]
+        [SerializeField] private SpriteRenderer timerBack;
+        [SerializeField] private SpriteRenderer timerFill;
 
         /// <summary>지금 상점 우주선이 있는지(튜토리얼 강조용).</summary>
         public static ShopShip Current { get; private set; }
@@ -36,11 +38,22 @@ namespace BouncyUFO
         private GameConfig Config => PlayArea.Config;
         private float U(float px) => Config.PixelsToUnits(px);
 
-        public static ShopShip Spawn(Transform parent, UfoController ufo, ShopUI shop, bool noTimeout, Action onGone)
+        public static ShopShip Spawn(Transform parent, UfoController ufo, UIShopPanel shop, bool noTimeout, Action onGone)
         {
-            var go = new GameObject("ShopShip");
-            go.transform.SetParent(parent, false);
-            var s = go.AddComponent<ShopShip>();
+            var prefab = GameAssets.Instance.shopShipPrefab;
+            ShopShip s = null; // 11/29 5단계: 프리팹
+            if (prefab != null)
+            {
+                var inst = Instantiate(prefab, parent);
+                s = inst.GetComponent<ShopShip>();
+                if (s == null) Destroy(inst); // 스크립트 없는 빈 껍데기가 남지 않게
+            }
+            if (s == null)
+            {
+                var go = new GameObject("ShopShip");
+                go.transform.SetParent(parent, false);
+                s = go.AddComponent<ShopShip>();
+            }
             s.ufo = ufo;
             s.shop = shop;
             s.noTimeout = noTimeout;
@@ -53,14 +66,21 @@ namespace BouncyUFO
         private void Build()
         {
             var a = GameAssets.Instance;
-            sprite = a.CreateSprite("Ship", a.shopShipSprite != null ? a.shopShipSprite : a.ufoSprite, SortOrder.Ufo - 2, transform);
             float px = a.pixelSprite.bounds.size.x;
-            timerBack = a.CreateSprite("TimerBack", a.pixelSprite, SortOrder.Hud, transform);
-            timerBack.color = new Color(0.05f, 0.05f, 0.12f, 0.85f);
-            timerBack.transform.localScale = new Vector3(U(TimerWidthPx + 2f) / px, U(4f) / px, 1f);
-            timerBack.transform.localPosition = new Vector3(0f, -U(17f), 0f);
-            timerFill = a.CreateSprite("TimerFill", a.pixelSprite, SortOrder.Hud + 1, transform);
-            timerFill.color = new Color(1f, 0.85f, 0.35f);
+            if (sprite == null) sprite = a.CreateSprite("Ship", a.shopShipSprite != null ? a.shopShipSprite : a.ufoSprite, SortOrder.Ufo - 2, transform);
+            else if (sprite.sprite == null) sprite.sprite = a.shopShipSprite != null ? a.shopShipSprite : a.ufoSprite;
+            if (timerBack == null)
+            {
+                timerBack = a.CreateSprite("TimerBack", a.pixelSprite, SortOrder.Hud, transform);
+                timerBack.color = new Color(0.05f, 0.05f, 0.12f, 0.85f);
+                timerBack.transform.localScale = new Vector3(U(TimerWidthPx + 2f) / px, U(4f) / px, 1f);
+                timerBack.transform.localPosition = new Vector3(0f, -U(17f), 0f);
+            }
+            if (timerFill == null)
+            {
+                timerFill = a.CreateSprite("TimerFill", a.pixelSprite, SortOrder.Hud + 1, transform);
+                timerFill.color = new Color(1f, 0.85f, 0.35f);
+            }
             SetTimer(1f, false);
 
             stopY = PlayArea.Top - PlayArea.Size.y / 3f;

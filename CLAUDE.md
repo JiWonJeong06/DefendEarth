@@ -16,8 +16,8 @@ Unity Android 게임. 이 문서는 Claude Code가 이 저장소에서 작업할
 ## 프로젝트 기본값
 
 - 게임 이름: 통통 UFO / Bouncy UFO / ぽよぽよUFO (기존 프로젝트 이름 DefendEarth를 리뉴얼)
-- 패키지명: `com.kkangjung.bouncyufo` (변경 불가, 절대 바꾸지 않는다)
-- 회사명(Company Name): KKANGJUNG
+- 패키지명: `com.kkangjeong.bouncyufo` (11/29 사용자 확정, Play Console 앱 생성 후 변경 불가, 절대 바꾸지 않는다)
+- 회사명(Company Name): KKANGJEONG (11/29 패키지명과 맞춰 변경, 옛 KKANGJUNG)
 - Unity: **6000.3.29f1** (6.3 LTS). 기존 DefendEarth 프로젝트를 이 버전으로 업그레이드해서 사용(아래 「기존 프로젝트에서 시작」). 버전을 바꾸거나 새 패치가 나오면 Unity 보안 공지를 먼저 확인한다.
 - 렌더링: 2D (URP 2D 가능), 도트 픽셀
 - 폰트 (11/29 변경, 사용자 결정: 빨리 읽히는 둥근 글꼴로 **글자 전부**): **배민 주아체(Jua, 한글·영어) + M PLUS Rounded 1c Bold(일본어)**, 둘 다 OFL 1.1, SDF로 그림(`UI/GameText.cs`, 셰이더 TMP_SDF-Mobile). 주아에 없는 드문 한글은 갈무리가 대신. 원문 `Assets/Art/Fonts/Jua/OFL.txt`, `MPLUSRounded1c/OFL.txt`, 크레딧에 세 글꼴 표시. (옛) 폰트 (11/26 결정): **갈무리 Galmuri11·Galmuri9** (SIL OFL 1.1, 한·영·일 지원). `Assets/Art/Fonts/Galmuri/`, 라이선스 기록은 `docs/05_라이선스_기록.md`. 출시 전 게임 안에 저작권·라이선스 문구 표시.
@@ -40,6 +40,12 @@ Unity Android 게임. 이 문서는 Claude Code가 이 저장소에서 작업할
 
 다음은 작업 전에 멈추고, 무엇을 왜 하는지 쉬운 말로 설명한 뒤 확인을 받는다:
 업로드·제출, 서명 키·비밀번호, 권한 추가, **SDK 추가**(Google Play 게임즈, 광고 등), 개인정보·결제·광고 기능, Play Console 설정, 위 규칙과 어긋나거나 확신이 없는 경우. 플레이어에게 피해가 갈 수 있는 부분은 먼저 알린다. 위 규칙에 어긋나는 제안은 하지 말고 위반 여부를 먼저 알린다.
+
+## 프리팹·Canvas 방식 (11/29 공사 완료, 이 문서의 옛 "코드가 만드는 화면" 설명보다 우선)
+
+- 화면 UI = Canvas 프리팹(`Assets/Game/UI/Prefabs/` Kit·Screens·Panels), 게임 물체 = 프리팹(`Assets/Game/Prefabs/Objects/`, 몬스터마다 하나). 장면 5개는 사람이 손보는 장면이다. 자세한 건 `docs/10_프리팹_UI_공사.md`.
+- 메뉴 **Bouncy UFO → 데이터 새로고침**(옛 Build All Scenes)은 데이터만 다시 연결한다(장면·프리팹은 안 건드림). `UI 공사` 메뉴들은 **없는 것만 만든다**(사용자가 고친 프리팹을 절대 덮어쓰지 않음). 새 UI·물체를 넣을 때도 같은 '추가만' 방식.
+- 코드는 프리팹에 연결된 것(view·serialized 칸)의 값·색·켜고 끄기만 바꾸고, 자리·크기·모양은 프리팹에서 정한다.
 
 ## 게임 요약
 
@@ -133,7 +139,7 @@ UFO 종류(11/27 박치기 기준 구현: 기본·넓은접시·자석·드릴, 
 
 1. 시작 전 폴더 백업이 되어 있는지 사용자에게 확인. git 저장소가 아니면 `git init` 후 .gitignore(Unity 표준 + *.keystore, *.jks) 추가, 첫 커밋.
 2. 옛 코드는 `Assets/_Old/`로 옮겨 **참고만** 한다(빌드·씬에서 제외, 나중에 삭제). 옛 장면(Title·Lobby·Load·InGame)도 같은 방식.
-3. Player Settings를 이 문서대로 다시 맞춘다: Company Name KKANGJUNG, Product Name 통통 UFO(Bouncy UFO), 패키지명 `com.kkangjung.bouncyufo`(**설정 전 사용자에게 마지막 확인**), targetSdk 36 명시, minSdk 상의, IL2CPP·ARM64, 기본 방향 세로(방향 고정에 의존하지 않는 화면 구조), 릴리스 빌드·난독화.
+3. Player Settings를 이 문서대로 다시 맞춘다: Company Name KKANGJEONG, Product Name 통통 UFO(Bouncy UFO), 패키지명 `com.kkangjeong.bouncyufo`(**설정 전 사용자에게 마지막 확인**), targetSdk 36 명시, minSdk 상의, IL2CPP·ARM64, 기본 방향 세로(방향 고정에 의존하지 않는 화면 구조), 릴리스 빌드·난독화.
 4. 패키지(manifest.json)·플러그인을 6000.3.29f1에 맞게 정리하고, 안 쓰는 패키지는 사용자와 상의 후 제거.
 5. 기존 에셋 중 폰트(DOSPilgi, Ramche)와 배경음(DefendEarth.mp3)은 **출처·라이선스가 확인될 때까지 쓰지 않는다**(사용자에게 확인). 폰트는 한·영·일 지원 여부도 확인.
 6. 기존 그림(UFO·적·지구 스프라이트)은 임시로 써도 되지만 Point 필터·압축 None·PPU 통일로 다시 설정.

@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: monster.susu_shield
   sprite: {fileID: 3298886356220217796, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
   colorVariants: []
+  prefab: {fileID: 4110497713991500269, guid: cca2b3238e6dada46b6f89ec5bdc4cd9, type: 3}
   scale: 1
   hitRadiusPx: 8
   maxHp: 1
