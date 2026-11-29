@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: monster.lala
   sprite: {fileID: 770593590111264931, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
   colorVariants: []
+  prefab: {fileID: 8015586997464185661, guid: e7c088d89b081054caa146b554f61785, type: 3}
   scale: 1
   hitRadiusPx: 11
   maxHp: 1

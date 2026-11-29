@@ -22,8 +22,8 @@ namespace BouncyUFO
         /// <summary>지금 날아가는 폭탄(없으면 null).</summary>
         public static BombShot Current { get; private set; }
 
-        private SpriteRenderer body;
-        private SpriteRenderer glow;
+        [SerializeField] private SpriteRenderer body;
+        [SerializeField] private SpriteRenderer glow;
         private Vector2 velocity;
         private float age;
         private static Sprite bodySprite, glowSprite;
@@ -35,10 +35,22 @@ namespace BouncyUFO
         {
             if (Current != null) return;
             var a = GameAssets.Instance;
-            var go = new GameObject("Bomb");
-            var b = go.AddComponent<BombShot>();
-            b.glow = a.CreateSprite("Glow", GlowSprite(), SortOrder.Ufo - 5, go.transform, a.glowMaterial);
-            b.body = a.CreateSprite("Body", a.bombSprite != null ? a.bombSprite : BodySprite(), SortOrder.Ufo - 4, go.transform); // 시트 그림(없으면 코드 그림)
+            BombShot b;
+            GameObject go;
+            if (a.bombPrefab != null && (b = Instantiate(a.bombPrefab).GetComponent<BombShot>()) != null)
+            {
+                // 11/29 5단계: 프리팹. 그림이 비어 있으면 시트·코드 그림으로 채운다
+                go = b.gameObject;
+                if (b.glow != null && b.glow.sprite == null) b.glow.sprite = GlowSprite();
+                if (b.body != null && b.body.sprite == null) b.body.sprite = a.bombSprite != null ? a.bombSprite : BodySprite();
+            }
+            else
+            {
+                go = new GameObject("Bomb");
+                b = go.AddComponent<BombShot>();
+                b.glow = a.CreateSprite("Glow", GlowSprite(), SortOrder.Ufo - 5, go.transform, a.glowMaterial);
+                b.body = a.CreateSprite("Body", a.bombSprite != null ? a.bombSprite : BodySprite(), SortOrder.Ufo - 4, go.transform); // 시트 그림(없으면 코드 그림)
+            }
             go.transform.position = from;
             b.velocity = new Vector2(0f, PlayArea.Config.PixelsToUnits(ThrowSpeedPx));
             Current = b;

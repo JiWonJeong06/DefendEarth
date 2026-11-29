@@ -38,6 +38,28 @@ namespace BouncyUFO
         /// <summary>지구선에 닿아 사라짐(처치 아님).</summary>
         public static event Action<Monster> Escaped;
 
+        [Header("프리팹(11/29 5단계)")]
+        [Tooltip("몸 그림(번쩍임·색 바뀜·네온 폭발에 쓰임). 비우면 이 오브젝트의 그림")]
+        [SerializeField] private SpriteRenderer body;
+        [Tooltip("켜면 나올 때 그림을 바꾸지 않는다(Animator로 직접 애니메이션할 때). 끄면 데이터의 색 그림 중 하나로")]
+        [SerializeField] private bool keepPrefabSprite;
+        [Tooltip("이 프리팹의 데이터(편집할 때 맞는 범위 원을 보여 주는 용도. 실제 수치는 데이터에서)")]
+        [SerializeField] private MonsterDefinition data;
+
+        /// <summary>프리팹의 몸 그림(없으면 null).</summary>
+        public SpriteRenderer Body => body;
+
+        /// <summary>편집할 때: 맞는 범위(노랑)를 원으로 보여 준다. 그림 크기를 바꿔도 판정은 데이터(hitRadiusPx)대로.</summary>
+        private void OnDrawGizmosSelected()
+        {
+            var d = Application.isPlaying && Definition != null ? Definition : data;
+            if (d == null) return;
+            float ppu = PlayArea.Config != null ? PlayArea.Config.pixelsPerUnit : 16f;
+            // 실행 중엔 이 오브젝트 크기 = 데이터 scale이라, 원도 같이 커진다(편집 중엔 1배 그대로)
+            Gizmos.color = new Color(1f, 0.9f, 0.2f, 0.9f);
+            Gizmos.DrawWireSphere(transform.position, d.hitRadiusPx / ppu * transform.lossyScale.x);
+        }
+
         private SpriteRenderer sr;
         private MaterialPropertyBlock block;
         private Action<Monster> release;
@@ -214,7 +236,7 @@ namespace BouncyUFO
             poisonDamage = 0;
             tinted = false;
             sr.color = Color.white;
-            sr.sprite = def.PickSprite(); // 같은 몬스터도 색이 여러 가지
+            if (!keepPrefabSprite || sr.sprite == null) sr.sprite = def.PickSprite(); // 같은 몬스터도 색이 여러 가지
             // 한 마리마다 다른 그리는 순서: 겹쳐도 서로 깜빡이며 덮지 않는다(나중에 나온 쪽이 앞)
             sr.sortingOrder = def.kind == MonsterDefinition.Kind.Boss ? SortOrder.Boss : SortOrder.Monster + (nextOrder++ % SortOrder.MonsterSlots);
             baseScale = Vector3.one * def.scale;

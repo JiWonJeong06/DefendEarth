@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: meteor.diamond
   sprite: {fileID: 4714013732917850864, guid: 7d0cbfe5160fb8a438a4501fb2dca282, type: 3}
   colorVariants: []
+  prefab: {fileID: 979858584035222690, guid: f0bbb75a1b6ab104aa4a1d7f14f7a3b2, type: 3}
   scale: 1
   hitRadiusPx: 7
   maxHp: 1

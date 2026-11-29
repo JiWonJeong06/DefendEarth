@@ -35,6 +35,17 @@ namespace BouncyUFO
         private MonsterShot Create()
         {
             var a = GameAssets.Instance;
+            if (a.monsterShotPrefab != null)
+            {
+                var ps = Instantiate(a.monsterShotPrefab, transform).GetComponent<MonsterShot>();
+                if (ps != null)
+                {
+                    if (ps.GlowRenderer != null && ps.GlowRenderer.sprite == null) ps.GlowRenderer.sprite = GlowSprite(); // 빛은 코드가 그린 그림
+                    if (ps.BodyRenderer != null && ps.BodyRenderer.sprite == null) ps.BodyRenderer.sprite = a.monsterShotSprite;
+                    ps.Setup(ps.BodyRenderer, ps.GlowRenderer, this);
+                    return ps;
+                }
+            }
             var sr = a.CreateSprite("MonsterShot", a.monsterShotSprite, SortOrder.MonsterHpBar - 2, transform);
             var glow = a.CreateSprite("Glow", GlowSprite(), SortOrder.MonsterHpBar - 3, sr.transform, a.glowMaterial);
             var s = sr.gameObject.AddComponent<MonsterShot>();
@@ -87,8 +98,10 @@ namespace BouncyUFO
     public sealed class MonsterShot : MonoBehaviour
     {
         private static readonly Color ShotColor = new Color(1f, 0.35f, 0.3f);
-        private SpriteRenderer sr;
-        private SpriteRenderer glow;
+        [SerializeField] private SpriteRenderer sr;
+        [SerializeField] private SpriteRenderer glow;
+        internal SpriteRenderer BodyRenderer => sr;
+        internal SpriteRenderer GlowRenderer => glow;
         private MonsterShots owner;
         private Vector2 velocity;
         private int damage;

@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: monster.tank
   sprite: {fileID: 3342454766768634614, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
   colorVariants: []
+  prefab: {fileID: 8853995034342704880, guid: 8ba80cc8c33b6d44ca2e6bfda1c0e27f, type: 3}
   scale: 1
   hitRadiusPx: 8
   maxHp: 1

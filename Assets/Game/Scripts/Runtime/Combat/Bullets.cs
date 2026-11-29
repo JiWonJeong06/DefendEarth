@@ -71,6 +71,12 @@ namespace BouncyUFO
         private Bullet Create()
         {
             var a = GameAssets.Instance;
+            if (a.bulletPrefab != null)
+            {
+                // 11/29 5단계: 프리팹(그림 칸만 들고 있고, 모양·색은 쏠 때 정한다)
+                var pb = Instantiate(a.bulletPrefab, transform).GetComponent<Bullet>();
+                if (pb != null) { pb.Setup(pb.CoreRenderer, pb.GlowRenderer, this); return pb; }
+            }
             var go = new GameObject("Bullet");
             go.transform.SetParent(transform, false);
             var glow = a.CreateSprite("Glow", null, SortOrder.Ufo - 3, go.transform, a.glowMaterial);
@@ -174,8 +180,12 @@ namespace BouncyUFO
     /// <summary>총알 하나. 짧게 나눠 움직이며(빠르면 건너뛰지 않게) 몬스터·방패 조각과 부딪힘을 본다.</summary>
     public sealed class Bullet : MonoBehaviour
     {
-        private SpriteRenderer core;
-        private SpriteRenderer glow;
+        [Tooltip("총알 몸통 그림(쏠 때 모양·색이 정해짐)")]
+        [SerializeField] private SpriteRenderer core;
+        [Tooltip("총알 빛 꼬리(쏠 때 모양·색이 정해짐)")]
+        [SerializeField] private SpriteRenderer glow;
+        internal SpriteRenderer CoreRenderer => core;
+        internal SpriteRenderer GlowRenderer => glow;
         private Bullets owner;
         private Vector2 velocity;
         private BulletSpec spec;

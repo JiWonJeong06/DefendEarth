@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: monster.gogo_shield
   sprite: {fileID: 2774082037514072408, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
   colorVariants: []
+  prefab: {fileID: 1697751757152623708, guid: 2058163254e335a41bb731f3b1de2779, type: 3}
   scale: 1
   hitRadiusPx: 8
   maxHp: 1

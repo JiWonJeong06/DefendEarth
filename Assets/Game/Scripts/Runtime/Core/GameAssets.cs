@@ -54,6 +54,16 @@ namespace BouncyUFO
         public Sprite[] decoSprites = new Sprite[0];
         [Tooltip("웨이브가 끝나면 오는 상점 우주선")]
         public Sprite shopShipSprite;
+
+        [Header("게임 물체 프리팹 (11/29 5단계, Assets/Game/Prefabs/Objects)")]
+        [Tooltip("총알(Bullet + Core·Glow 그림)")]
+        public GameObject bulletPrefab;
+        [Tooltip("몬스터 투사체(MonsterShot + Glow)")]
+        public GameObject monsterShotPrefab;
+        [Tooltip("폭탄형 UFO 폭탄(BombShot + Body·Glow)")]
+        public GameObject bombPrefab;
+        [Tooltip("상점 우주선(ShopShip + Ship·타이머 바)")]
+        public GameObject shopShipPrefab;
         public Sprite coinSprite;
         [Tooltip("숫자 0~9 도트 그림(점수·골드 표시)")]
         public Sprite[] digitSprites = new Sprite[10];

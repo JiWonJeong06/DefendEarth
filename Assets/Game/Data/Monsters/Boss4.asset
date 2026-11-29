@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: monster.boss4
   sprite: {fileID: 4524572306520712658, guid: 2031dc88fec73534eb3c7d291c63fe83, type: 3}
   colorVariants: []
+  prefab: {fileID: 825309916496848249, guid: 930748f8de2759f4bb957ad3b10068ec, type: 3}
   scale: 1
   hitRadiusPx: 16
   maxHp: 45

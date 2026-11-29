@@ -17,6 +17,7 @@ MonoBehaviour:
   nameKey: monster.tutu
   sprite: {fileID: 1188331476825984378, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
   colorVariants: []
+  prefab: {fileID: 6392019341227022827, guid: ee99630daf4e8af41acf618076d29f60, type: 3}
   scale: 1
   hitRadiusPx: 9
   maxHp: 1
