@@ -37,7 +37,14 @@ namespace BouncyUFO
             var a = GameAssets.Instance;
             BombShot b;
             GameObject go;
-            if (a.bombPrefab != null && (b = Instantiate(a.bombPrefab).GetComponent<BombShot>()) != null)
+            b = null;
+            if (a.bombPrefab != null)
+            {
+                var inst = Instantiate(a.bombPrefab);
+                b = inst.GetComponent<BombShot>();
+                if (b == null) Destroy(inst); // 스크립트 없는 빈 껍데기가 남지 않게
+            }
+            if (b != null)
             {
                 // 11/29 5단계: 프리팹. 그림이 비어 있으면 시트·코드 그림으로 채운다
                 go = b.gameObject;

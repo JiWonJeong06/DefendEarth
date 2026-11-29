@@ -41,7 +41,13 @@ namespace BouncyUFO
         public static ShopShip Spawn(Transform parent, UfoController ufo, UIShopPanel shop, bool noTimeout, Action onGone)
         {
             var prefab = GameAssets.Instance.shopShipPrefab;
-            ShopShip s = prefab != null ? Instantiate(prefab, parent).GetComponent<ShopShip>() : null; // 11/29 5단계: 프리팹
+            ShopShip s = null; // 11/29 5단계: 프리팹
+            if (prefab != null)
+            {
+                var inst = Instantiate(prefab, parent);
+                s = inst.GetComponent<ShopShip>();
+                if (s == null) Destroy(inst); // 스크립트 없는 빈 껍데기가 남지 않게
+            }
             if (s == null)
             {
                 var go = new GameObject("ShopShip");

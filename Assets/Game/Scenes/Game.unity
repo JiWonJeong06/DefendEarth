@@ -1869,8 +1869,8 @@ MonoBehaviour:
   - {fileID: -3695318554787409901, guid: 9633461ef1257164a8e63dfffcd55c7f, type: 3}
   - {fileID: -2406507719955081987, guid: 9633461ef1257164a8e63dfffcd55c7f, type: 3}
   shopShipSprite: {fileID: -6458503177914627258, guid: 8ed507c39218d1045848d5fcab410a46, type: 3}
-  bulletPrefab: {fileID: 6806417083831940423, guid: 246255498057eb14291fa1e3ac79cc49, type: 3}
-  monsterShotPrefab: {fileID: 1134564256470045888, guid: f74d1d815f220c4418d02ade94d9504a, type: 3}
+  bulletPrefab: {fileID: 7611149612334938887, guid: 246255498057eb14291fa1e3ac79cc49, type: 3}
+  monsterShotPrefab: {fileID: 3929660721888423911, guid: f74d1d815f220c4418d02ade94d9504a, type: 3}
   bombPrefab: {fileID: 3476640582864409009, guid: 51fea518febdddc4a9570c004bfa36d1, type: 3}
   shopShipPrefab: {fileID: 3100451220763502242, guid: c7e0f04001b2f824f814e469815e960e, type: 3}
   coinSprite: {fileID: 8030697616568024479, guid: 7d0cbfe5160fb8a438a4501fb2dca282, type: 3}

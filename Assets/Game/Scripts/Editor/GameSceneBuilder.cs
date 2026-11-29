@@ -104,6 +104,13 @@ namespace BouncyUFO.EditorTools
                     "데이터를 새로고침할까요?\n그림 시트·몬스터·증강·설정 데이터를 다시 연결해요. 장면과 프리팹(손본 것)은 그대로예요.\n(장면 파일이 없으면 그 장면만 새로 만들어요)", "새로고침", "취소"))
                 return;
 
+            // 게임 물체 프리팹 중 없는 것만 다시 만든다(지웠거나 깨진 것, 11/29). 있는 건 안 건드림
+            {
+                var cfg = LoadOrCreateConfig();
+                PlayArea.Init(cfg);
+                spriteMat = AssetDatabase.LoadAssetAtPath<Material>(SpriteMaterialPath);
+                BuildObjectPrefabs(cfg, out _);
+            }
             // 11/29 프리팹 UI 2단계: Canvas 화면이 들어간 장면은 사람이 손보는 장면이라 다시 만들지 않는다
             BuildOrRefresh(SceneFlow.Title, BuildTitle);
             BuildOrRefresh(SceneFlow.Lobby, BuildLobby);
