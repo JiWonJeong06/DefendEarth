@@ -6,8 +6,9 @@ using UnityEngine.TextCore.LowLevel;
 namespace BouncyUFO
 {
     /// <summary>
-    /// 화면 글자(갈무리 도트 폰트). 글자는 번역 키로 넣는다(GameText.Create(... key ...)).
-    /// 폰트는 실행할 때 필요한 글자만 도트 그대로(흐림 없이) 그려서 쓴다 — 한·일 글자가 많아도 가볍다.
+    /// 화면 글자. 글자는 번역 키로 넣는다(GameText.Create(... key ...)).
+    /// 11/29 사용자 결정: 빨리 읽히게 **둥근 글꼴 전부** — 배민 주아체(한글·영어) → M PLUS Rounded 1c(일본어) → 갈무리(주아에 없는 드문 한글) 순서로 찾는다.
+    /// 실행할 때 필요한 글자만 SDF로 그려서 쓴다(어떤 화면 배율에서도 또렷, 한·일 글자가 많아도 가볍다).
     /// </summary>
     public static class GameText
     {
@@ -19,25 +20,47 @@ namespace BouncyUFO
             Body,
         }
 
-        private static readonly Dictionary<Style, TMP_FontAsset> cache = new Dictionary<Style, TMP_FontAsset>();
 
         private static int NativePixels(Style style) => style == Style.Title ? 12 : 10;
 
+        /// <summary>두 갈무리 글꼴(Galmuri11·9) 모두에 이 글자가 있는지(없으면 화면에 □로 나온다).</summary>
+        public static bool HasGlyph(char c)
+        {
+            var t = FontFor(Style.Title);
+            var b = FontFor(Style.Body);
+            return t != null && b != null && t.HasCharacter(c, true, true) && b.HasCharacter(c, true, true); // 대신 그리는 글꼴까지
+        }
+
+        private static TMP_FontAsset shared;
+
+        /// <summary>두 스타일 모두 같은 둥근 글꼴(크기만 다름). 없으면 옛 갈무리.</summary>
         private static TMP_FontAsset FontFor(Style style)
         {
-            if (cache.TryGetValue(style, out var asset) && asset != null) return asset;
+            if (shared != null) return shared;
             var assets = GameAssets.Instance;
-            Font font = style == Style.Title ? assets.titleFont : assets.bodyFont;
-            if (font == null) return null;
+            if (assets == null) return null;
+            shared = MakeSdf(assets.uiFont != null ? assets.uiFont : assets.titleFont, assets);
+            if (shared == null) return null;
+            var fallbacks = new List<TMP_FontAsset>();
+            var ja = MakeSdf(assets.uiFontJapanese, assets);
+            if (ja != null) fallbacks.Add(ja);
+            if (assets.uiFont != null)
+            {
+                var old = MakeSdf(assets.titleFont, assets); // 주아에 없는 드문 한글
+                if (old != null) fallbacks.Add(old);
+            }
+            shared.fallbackFontAssetTable = fallbacks;
+            return shared;
+        }
 
-            int size = NativePixels(style);
-            asset = TMP_FontAsset.CreateFontAsset(font, size, 1, GlyphRenderMode.RASTER_HINTED, 1024, 1024, AtlasPopulationMode.Dynamic, true);
+        /// <summary>글꼴 하나를 SDF 글자 아틀라스로(필요한 글자만 그때그때 추가).</summary>
+        private static TMP_FontAsset MakeSdf(Font font, GameAssets assets)
+        {
+            if (font == null) return null;
+            var asset = TMP_FontAsset.CreateFontAsset(font, 48, 6, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
             if (asset == null) return null;
-            asset.name = font.name + " (runtime)";
+            asset.name = font.name + " (runtime SDF)";
             if (assets.textShader != null && asset.material != null) asset.material.shader = assets.textShader;
-            foreach (var tex in asset.atlasTextures)
-                if (tex != null) tex.filterMode = FilterMode.Point;
-            cache[style] = asset;
             return asset;
         }
 
@@ -71,18 +94,23 @@ namespace BouncyUFO
             return tmp;
         }
 
-        /// <summary>번역 키로 글자를 넣는다.</summary>
-        public static void SetKey(TextMeshPro text, string key) => text.text = Localization.Get(key);
-
-        /// <summary>새 글자가 아틀라스에 추가되면 흐려지지 않게 다시 도트 필터를 건다.</summary>
-        public static void KeepCrisp()
+        /// <summary>번역 키로 글자를 넣는다. 설정에서 언어를 바꾸면 자동으로 다시 바뀐다.</summary>
+        public static void SetKey(TextMeshPro text, string key)
         {
-            foreach (var asset in cache.Values)
-            {
-                if (asset == null) continue;
-                foreach (var tex in asset.atlasTextures)
-                    if (tex != null && tex.filterMode != FilterMode.Point) tex.filterMode = FilterMode.Point;
-            }
+            var loc = text.GetComponent<LocalizedText>();
+            if (loc == null) loc = text.gameObject.AddComponent<LocalizedText>();
+            loc.SetKey(key);
         }
+
+        /// <summary>번역 키 없이 글자를 직접 넣는다(숫자 등). 이전에 붙은 번역 키는 뗀다.</summary>
+        public static void SetPlain(TextMeshPro text, string value)
+        {
+            var loc = text.GetComponent<LocalizedText>();
+            if (loc != null) loc.SetKey(null);
+            text.text = value;
+        }
+
+        /// <summary>(옛 도트 글꼴 때 흐림 방지용. 11/29 SDF 글꼴로 바꾸면서 할 일 없음 — SDF는 부드러운 필터가 맞다)</summary>
+        public static void KeepCrisp() { }
     }
 }
