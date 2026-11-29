@@ -16,8 +16,8 @@ Unity Android 게임. 이 문서는 Claude Code가 이 저장소에서 작업할
 ## 프로젝트 기본값
 
 - 게임 이름: 통통 UFO / Bouncy UFO / ぽよぽよUFO (기존 프로젝트 이름 DefendEarth를 리뉴얼)
-- 패키지명: `com.kkangjung.bouncyufo` (변경 불가, 절대 바꾸지 않는다)
-- 회사명(Company Name): KKANGJUNG
+- 패키지명: `com.kkangjeong.bouncyufo` (11/29 사용자 확정, Play Console 앱 생성 후 변경 불가, 절대 바꾸지 않는다)
+- 회사명(Company Name): KKANGJEONG (11/29 패키지명과 맞춰 변경, 옛 KKANGJUNG)
 - Unity: **6000.3.29f1** (6.3 LTS). 기존 DefendEarth 프로젝트를 이 버전으로 업그레이드해서 사용(아래 「기존 프로젝트에서 시작」). 버전을 바꾸거나 새 패치가 나오면 Unity 보안 공지를 먼저 확인한다.
 - 렌더링: 2D (URP 2D 가능), 도트 픽셀
 - 폰트 (11/29 변경, 사용자 결정: 빨리 읽히는 둥근 글꼴로 **글자 전부**): **배민 주아체(Jua, 한글·영어) + M PLUS Rounded 1c Bold(일본어)**, 둘 다 OFL 1.1, SDF로 그림(`UI/GameText.cs`, 셰이더 TMP_SDF-Mobile). 주아에 없는 드문 한글은 갈무리가 대신. 원문 `Assets/Art/Fonts/Jua/OFL.txt`, `MPLUSRounded1c/OFL.txt`, 크레딧에 세 글꼴 표시. (옛) 폰트 (11/26 결정): **갈무리 Galmuri11·Galmuri9** (SIL OFL 1.1, 한·영·일 지원). `Assets/Art/Fonts/Galmuri/`, 라이선스 기록은 `docs/05_라이선스_기록.md`. 출시 전 게임 안에 저작권·라이선스 문구 표시.
@@ -139,7 +139,7 @@ UFO 종류(11/27 박치기 기준 구현: 기본·넓은접시·자석·드릴, 
 
 1. 시작 전 폴더 백업이 되어 있는지 사용자에게 확인. git 저장소가 아니면 `git init` 후 .gitignore(Unity 표준 + *.keystore, *.jks) 추가, 첫 커밋.
 2. 옛 코드는 `Assets/_Old/`로 옮겨 **참고만** 한다(빌드·씬에서 제외, 나중에 삭제). 옛 장면(Title·Lobby·Load·InGame)도 같은 방식.
-3. Player Settings를 이 문서대로 다시 맞춘다: Company Name KKANGJUNG, Product Name 통통 UFO(Bouncy UFO), 패키지명 `com.kkangjung.bouncyufo`(**설정 전 사용자에게 마지막 확인**), targetSdk 36 명시, minSdk 상의, IL2CPP·ARM64, 기본 방향 세로(방향 고정에 의존하지 않는 화면 구조), 릴리스 빌드·난독화.
+3. Player Settings를 이 문서대로 다시 맞춘다: Company Name KKANGJEONG, Product Name 통통 UFO(Bouncy UFO), 패키지명 `com.kkangjeong.bouncyufo`(**설정 전 사용자에게 마지막 확인**), targetSdk 36 명시, minSdk 상의, IL2CPP·ARM64, 기본 방향 세로(방향 고정에 의존하지 않는 화면 구조), 릴리스 빌드·난독화.
 4. 패키지(manifest.json)·플러그인을 6000.3.29f1에 맞게 정리하고, 안 쓰는 패키지는 사용자와 상의 후 제거.
 5. 기존 에셋 중 폰트(DOSPilgi, Ramche)와 배경음(DefendEarth.mp3)은 **출처·라이선스가 확인될 때까지 쓰지 않는다**(사용자에게 확인). 폰트는 한·영·일 지원 여부도 확인.
 6. 기존 그림(UFO·적·지구 스프라이트)은 임시로 써도 되지만 Point 필터·압축 None·PPU 통일로 다시 설정.
