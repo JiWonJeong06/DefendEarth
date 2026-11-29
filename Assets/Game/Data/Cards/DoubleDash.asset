@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 718f516a841a13d49b1edb09838f61fb, type: 3}
   m_Name: DoubleDash
   m_EditorClassIdentifier: BouncyUFO::BouncyUFO.CardDefinition
-  nameKey: card.double.name
-  descKey: card.double.desc
+  nameKey: card.magazine.name
+  descKey: card.magazine.desc
   icon: {fileID: 2186809325896654425, guid: 2128a033bebf95f49a7619a57c5c7e8c, type: 3}
   color: {r: 0.45, g: 1, b: 1, a: 1}
   effect: 21
-  value: 1
-  maxStacks: 1
-  weight: 0.3
+  value: 4
+  maxStacks: 3
+  weight: 0.6
   price: 25

@@ -57,7 +57,7 @@ namespace BouncyUFO
             if (m.Kind == MonsterDefinition.Kind.Meteor && m.Definition.gold > 0)
             {
                 // 자석형 UFO·증강 '운석 사냥꾼'은 더 많이
-                int amount = Mathf.RoundToInt(m.Definition.gold * (1f + UfoTypes.Selected.meteorGold + RunAugments.MeteorGoldBonus));
+                int amount = Mathf.RoundToInt(m.Definition.gold * (1f + UfoTypes.Current.meteorGold + RunAugments.MeteorGoldBonus));
                 Burst(m.transform.position, amount, Source.Meteor);
             }
         }
@@ -140,7 +140,7 @@ namespace BouncyUFO
                 var config = PlayArea.Config;
                 Vector2 pos = transform.position;
 
-                float magnet = UfoTypes.Selected.coinMagnet * (1f + RunAugments.MagnetBonus); // 자석형·증강 '자석 수집'은 빨리 끌어온다
+                float magnet = UfoTypes.Current.coinMagnet * (1f + RunAugments.MagnetBonus); // 자석형·증강 '자석 수집'은 빨리 끌어온다
                 if (age < config.coinMagnetDelay / magnet)
                 {
                     velocity *= Mathf.Exp(-6f * dt); // 튀어나왔다가 잠깐 멈칫

@@ -10,36 +10,57 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d686b487dd7e1434585b8b5ea7ffec6b, type: 3}
-  m_Name: Swarm
+  m_Name: TuTu
   m_EditorClassIdentifier: BouncyUFO::BouncyUFO.MonsterDefinition
   kind: 0
-  nameKey: monster.swarm
-  sprite: {fileID: 4558656730422083460, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
-  colorVariants:
-  - {fileID: 4558656730422083460, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
-  - {fileID: 5540573035625233888, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
-  - {fileID: -478351458949182966, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
-  - {fileID: -1790477217751865687, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
+  special: 2
+  nameKey: monster.tutu
+  sprite: {fileID: 1188331476825984378, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
+  colorVariants: []
   scale: 1
-  hitRadiusPx: 6
-  maxHp: 2
+  hitRadiusPx: 9
+  maxHp: 1
   earthDamage: 3
-  speed: 0.09
+  speed: 0.08
   knockbackScale: 1
   pattern: 0
-  wobbleAmplitudePx: 6
-  wobbleFrequency: 0.8
+  wobbleAmplitudePx: 0
+  wobbleFrequency: 1
   chargeTriggerFraction: 0.3
+  chargeTriggerMax: 0
+  chargeDuration: 0
   chargeWindup: 0.45
   chargeSpeed: 0.55
   patrolStartFraction: 0.22
   patrolSpeed: 0.18
   patrolDescendSpeed: 0.006
+  patrolStartMax: 0
+  shotInterval: 2.5
+  shotSpeed: 0.12
+  shotDamage: 2
+  explodeRadiusPx: 20
+  explodeDamage: 2
+  explodeShots: 1
+  legStepSeconds: 6
+  legThrowIntervals:
+  - 4
+  - 3
+  - 2
+  legMaxFraction: 0.25
+  tentacleHeight: {x: 0.3, y: 0.6}
+  lightDamagePerSecond: 2
+  lightKillSeconds: 2.5
+  ghostAlpha: 0.6
+  shieldOrbs: 0
+  shieldOrbitPx: 13
+  shieldOrbRadiusPx: 3
+  shieldOrbPeriod: 2
+  shieldOrbSprite: {fileID: 0}
   groupSize: 1
-  groupSpreadPx: 56
-  spawnWeight: 4
-  unlockWave: 1
-  exp: 1
+  groupSpreadPx: 24
+  spawnWeight: 1.5
+  unlockWave: 11
+  exp: 2
   score: 10
   gold: 0
   diamonds: 0

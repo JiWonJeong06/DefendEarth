@@ -4,8 +4,8 @@ using UnityEngine;
 namespace BouncyUFO
 {
     /// <summary>
-    /// 게임 화면 맨 아래 플레이어 줄 (11/27):
-    /// 제일 왼쪽 아래 프로필(로비에서 꾸민 조종사 얼굴) → 그 오른쪽에 지구 체력 바(PixelBar).
+    /// 게임 화면 맨 아래 플레이어 줄 (11/27, 11/29 좌우 버튼 자리를 위해 좁힘):
+    /// [조이스틱] → 프로필(로비에서 꾸민 조종사 얼굴) → 지구 체력 바(PixelBar) → [발사 버튼]. 조작은 MoveButtons(위치 바꾸기 가능).
     /// 체력 숫자("75/100")는 체력 바 위에 겹쳐서, 체력 바 왼쪽 위에는 플레이 레벨과 닉네임("Lv.3 홍길동").
     /// 체력이 깎이면 체력 바가 잠깐 좌우로 떨린다.
     /// 위치는 모두 기준 픽셀(플레이 영역 가운데 x = 0, 아래 끝에서 y).
@@ -13,13 +13,13 @@ namespace BouncyUFO
     public sealed class EarthHealthBar : MonoBehaviour
     {
         // 프로필 칸
-        private const float ProfileCenterX = -74f;
+        private const float ProfileCenterX = -38f;
         private const float ProfileCenterY = 20f;
         private const float ProfileWidth = 28f;
         private const float ProfileHeight = 40f;   // 캐릭터 24x36 + 테두리
-        // 체력 바(프로필 오른쪽, 오른쪽 끝에서 2픽셀 띄움)
-        private const float BarLeft = -56f;
-        private const float BarRight = 88f;
+        // 체력 바(프로필 오른쪽, 오른쪽 버튼에서 2픽셀 띄움)
+        private const float BarLeft = -22f;
+        private const float BarRight = 52f;
         private const float BarCenterY = 9f;
         // 레벨·닉네임 줄
         private const float NameY = 25f;

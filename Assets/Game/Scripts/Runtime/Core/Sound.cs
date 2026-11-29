@@ -7,6 +7,8 @@ namespace BouncyUFO
     {
         Click, Start, Dash, Land, Hit, Kill, MeteorBreak, Coin, EarthHurt,
         LevelUp, CardPick, Warning, BossDown, GameOver,
+        // 11/29
+        Shoot, Reload, ComboUp, ComboBreak,
     }
 
     /// <summary>
@@ -175,6 +177,30 @@ namespace BouncyUFO
                     Tone(b, i * 0.18f, len, N(notes[i]), N(notes[i]), Wave.Square, 0.22f, 0.5f, 0.8f);
                     Tone(b, i * 0.18f, len, N(notes[i] - 12), N(notes[i] - 12), Wave.Triangle, 0.3f, 0.5f, 0.8f);
                 }
+            });
+            // ---- 11/29 자동 발사·콤보 ----
+            // 발사: 짧고 가벼운 "퓩"(자주 나므로 작게)
+            Make(Sfx.Shoot, 0.06f, b => Tone(b, 0f, 0.05f, 1500f, 700f, Wave.Square, 0.16f, 0.25f, 2f));
+            // 장전 끝: "철-컥" 두 번 딸깍
+            Make(Sfx.Reload, 0.16f, b =>
+            {
+                Tone(b, 0f, 0.03f, 5000f, 3000f, Wave.Noise, 0.35f, 0.5f, 2f);
+                Tone(b, 0f, 0.03f, 900f, 600f, Wave.Square, 0.18f, 0.5f, 2f);
+                Tone(b, 0.08f, 0.05f, 4000f, 2000f, Wave.Noise, 0.4f, 0.5f, 2f);
+                Tone(b, 0.08f, 0.05f, 500f, 300f, Wave.Square, 0.22f, 0.5f, 2f);
+            });
+            // 콤보 단계 오름: 빠르게 올라가는 세 음
+            Make(Sfx.ComboUp, 0.3f, b =>
+            {
+                int[] notes = { 76, 81, 88 };
+                for (int i = 0; i < notes.Length; i++)
+                    Tone(b, i * 0.06f, i == 2 ? 0.16f : 0.06f, N(notes[i]), N(notes[i]), Wave.Square, 0.22f, 0.25f, 1f);
+            });
+            // 콤보 끊김: "치직" 하고 내려가는 소리(지구 피해 소리보다 높고 짧게)
+            Make(Sfx.ComboBreak, 0.22f, b =>
+            {
+                Tone(b, 0f, 0.2f, 1200f, 300f, Wave.Square, 0.16f, 0.125f, 1.5f);
+                Tone(b, 0f, 0.12f, 7000f, 3000f, Wave.Noise, 0.18f, 0.5f, 2f);
             });
         }
 

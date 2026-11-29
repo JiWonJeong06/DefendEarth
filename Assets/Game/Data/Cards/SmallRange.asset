@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 718f516a841a13d49b1edb09838f61fb, type: 3}
   m_Name: SmallRange
   m_EditorClassIdentifier: BouncyUFO::BouncyUFO.CardDefinition
-  nameKey: card.smallrange.name
-  descKey: card.smallrange.desc
+  nameKey: card.smallrate.name
+  descKey: card.smallrate.desc
   icon: {fileID: 349803843418208256, guid: 2128a033bebf95f49a7619a57c5c7e8c, type: 3}
   color: {r: 1, g: 0.9, b: 0.5, a: 1}
   effect: 11
-  value: 0.08
+  value: 0.05
   maxStacks: 5
   weight: 1
   price: 1

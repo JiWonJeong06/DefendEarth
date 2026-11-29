@@ -33,7 +33,7 @@ namespace BouncyUFO
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 10;
+        public const int CurrentVersion = 11;
 
         public int version = CurrentVersion;
         public int bestScore;
@@ -48,6 +48,21 @@ namespace BouncyUFO
         public int selectedRound;
         /// <summary>라운드별 최고 점수(번호 = 라운드).</summary>
         public List<int> roundBest = new List<int>();
+        // v11 (11/29 자동 발사·콤보) ------------------------------------------
+        /// <summary>설정 「빛 효과 줄이기」: 네온 빛을 옅게, 숨쉬기·번쩍임 없이.</summary>
+        public bool reduceGlow;
+        /// <summary>지금까지 최고 콤보(프로필).</summary>
+        public int bestCombo;
+        /// <summary>설정 「버튼 위치 바꾸기」: 조이스틱 오른쪽, 발사 버튼 왼쪽.</summary>
+        public bool swapControls;
+        /// <summary>설정 「가이드선」을 껐는지(기본 켜짐이라 '끔'으로 저장, 11/29).</summary>
+        public bool hideGuide;
+        /// <summary>산 UFO 스킨("UFO번호:스킨번호"). 스킨 0(기본)은 늘 가진 것으로 친다. 11/29</summary>
+        public List<string> ownedSkins = new List<string>();
+        /// <summary>UFO마다 고른 스킨(번호 = UFO).</summary>
+        public List<int> selectedSkins = new List<int>();
+        /// <summary>도감: 한 번이라도 만난 몬스터·보스(데이터 이름, 예: "TonTon"). 11/29.</summary>
+        public List<string> seenMonsters = new List<string>();
         public int totalRuns;
         public bool tutorialDone;
 
@@ -67,7 +82,7 @@ namespace BouncyUFO
         /// <summary>타격 때 화면 흔들림(설정에서 끄기).</summary>
         public bool screenShake = true;
         // v5 ---------------------------------------------------------
-        /// <summary>조준 보조(맞을 몬스터에 노란 네모).</summary>
+        /// <summary>조준 보조(맞을 몬스터에 노란 네모). 11/29 박치기를 빼면서 안 씀(옛 저장 호환용).</summary>
         public bool aimAssist = true;
         // v6 ---------------------------------------------------------
         /// <summary>해금한 UFO 번호(기본형 0은 늘 가진 것으로 친다). UfoTypes.All 순서.</summary>
@@ -179,6 +194,9 @@ namespace BouncyUFO
                 foreach (var e in d.topScores) e.round = -1; // 옛 무한 웨이브 기록(JsonUtility가 0으로 읽음)
             }
             if (d.roundBest == null) d.roundBest = new List<int>();
+            if (d.seenMonsters == null) d.seenMonsters = new List<string>();
+            if (d.ownedSkins == null) d.ownedSkins = new List<string>();
+            if (d.selectedSkins == null) d.selectedSkins = new List<int>();
             if (d.topScores == null) d.topScores = new List<ScoreEntry>();
             d.version = SaveData.CurrentVersion;
             return d;

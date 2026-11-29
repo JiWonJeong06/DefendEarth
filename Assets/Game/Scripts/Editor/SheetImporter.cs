@@ -36,6 +36,11 @@ namespace BouncyUFO.EditorTools
             importer.alphaIsTransparency = true;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.maxTextureSize = 2048;
+            // 칸 전체를 사각형 그대로(Full Rect): 네온 셰이더가 빛을 그림 밖까지 번지게 꼭짓점을 넓힐 수 있게(11/29)
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+            importer.SetTextureSettings(settings);
 
             int cols = w / cw, rows = h / ch;
             var metas = new SpriteMetaData[cols * rows];

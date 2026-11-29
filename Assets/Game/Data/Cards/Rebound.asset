@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 718f516a841a13d49b1edb09838f61fb, type: 3}
   m_Name: Rebound
   m_EditorClassIdentifier: BouncyUFO::BouncyUFO.CardDefinition
-  nameKey: card.rebound.name
-  descKey: card.rebound.desc
+  nameKey: card.bounce.name
+  descKey: card.bounce.desc
   icon: {fileID: 8506121505597673734, guid: 2128a033bebf95f49a7619a57c5c7e8c, type: 3}
   color: {r: 1, g: 0.55, b: 0.3, a: 1}
   effect: 17
-  value: 2
-  maxStacks: 3
+  value: 1
+  maxStacks: 2
   weight: 0.6
   price: 8

@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d686b487dd7e1434585b8b5ea7ffec6b, type: 3}
+  m_Name: LaLa
+  m_EditorClassIdentifier: BouncyUFO::BouncyUFO.MonsterDefinition
+  kind: 0
+  special: 0
+  nameKey: monster.lala
+  sprite: {fileID: 770593590111264931, guid: b02f5aafb65adca4495b3f7bf8da3311, type: 3}
+  colorVariants: []
+  scale: 1
+  hitRadiusPx: 11
+  maxHp: 1
+  earthDamage: 5
+  speed: 0.06
+  knockbackScale: 0.8
+  pattern: 0
+  wobbleAmplitudePx: 0
+  wobbleFrequency: 1
+  chargeTriggerFraction: 0.3
+  chargeTriggerMax: 0
+  chargeDuration: 0
+  chargeWindup: 0.45
+  chargeSpeed: 0.55
+  patrolStartFraction: 0.22
+  patrolSpeed: 0.18
+  patrolDescendSpeed: 0.006
+  patrolStartMax: 0
+  shotInterval: 2.5
+  shotSpeed: 0.12
+  shotDamage: 5
+  explodeRadiusPx: 20
+  explodeDamage: 2
+  explodeShots: 3
+  legStepSeconds: 6
+  legThrowIntervals:
+  - 4
+  - 3
+  - 2
+  legMaxFraction: 0.25
+  tentacleHeight: {x: 0.3, y: 0.6}
+  lightDamagePerSecond: 2
+  lightKillSeconds: 2.5
+  ghostAlpha: 0.6
+  shieldOrbs: 0
+  shieldOrbitPx: 13
+  shieldOrbRadiusPx: 3
+  shieldOrbPeriod: 2
+  shieldOrbSprite: {fileID: 0}
+  groupSize: 1
+  groupSpreadPx: 24
+  spawnWeight: 1.5
+  unlockWave: 3
+  exp: 2
+  score: 10
+  gold: 0
+  diamonds: 0
+  bossTraits: 0
+  summonInterval: 7
+  summonCount: 2
+  dashInterval: 4
+  dashWindup: 0.6
+  dashSpeed: 1.1
+  dashStepPx: 6
+  shieldInterval: 5
+  shieldDuration: 1.5
+  splitInto: {fileID: 11400000, guid: a67b80faa3939d34085af7e64fdb2de8, type: 2}
+  splitCount: 2

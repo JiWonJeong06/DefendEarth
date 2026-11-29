@@ -6,14 +6,15 @@ namespace BouncyUFO
 {
     /// <summary>
     /// 따로 만든 튜토리얼(처음 한 번, 또는 설정의 "튜토리얼 다시 보기" 뒤). 게임 씬에서 웨이브 대신 정해진 순서로 진행한다.
-    /// 1) 조작법: UFO를 네모로 강조하고 나머지는 어둡게, 글 상자에 한 글자씩 타이핑 → 두 번 날아 보기
-    /// 2) 몬스터 3종을 하나씩: 나타나면 멈추고 강조·설명 → 들이받아 처치(놓치면 다시)
+    /// 1) 조작법(11/29 자동 발사): UFO를 네모로 강조하고 나머지는 어둡게, 글 상자에 한 글자씩 타이핑
+    ///    → 좌우 버튼으로 이동, 총알은 자동, 탄창이 비면 장전 → 직접 왼쪽·오른쪽으로 움직여 보기
+    /// 2) 몬스터 3종(톤톤·로로·푸푸)을 하나씩: 나타나면 멈추고 강조·설명 → 총알로 처치(놓치면 다시) → 콤보 안내
     /// 3) 골드 운석: 골드를 주고 지구엔 피해 없음 / 다이아 운석: 다이아(이 판의 상점 재화)
     /// 4) 상점 우주선(11/27, 레벨업 대신): 다 내려오면 강조·설명 → 상점이 열려 증강 사기(다이아가 모자라면 선물)
     /// 5) 보스(체력 약하게): 강조·설명 → 처치
     /// 6) "이제부터 웨이브가 끝없이 이어져요" + 골드로 UFO 해금 안내 → 로비로
     /// 오른쪽 위(일시정지 아래) "건너뛰기": 누르면 멈추고 예/아니요. 예 = 끝내고 로비, 아니요 = 계속.
-    /// 튜토리얼 중에는 지구 체력이 1 아래로 내려가지 않고, 돌진 피해 +3(tutorialDamageBonus)로 잡기 쉽다. 얻은 골드는 저장된다.
+    /// 튜토리얼 중에는 지구 체력이 1 아래로 내려가지 않는다(tutorialDamageBonus로 총알 피해를 올릴 수 있음). 얻은 골드는 저장된다.
     /// </summary>
     public sealed class TutorialDirector : MonoBehaviour
     {
@@ -57,7 +58,8 @@ namespace BouncyUFO
         private float openedAt;
         private int dialogLayer = -1;
 
-        private int dashes;
+        private bool movedLeft;
+        private bool movedRight;
         private Monster watching;
         private Outcome outcome;
         private bool bossDone;
@@ -72,7 +74,7 @@ namespace BouncyUFO
 
             input = TapInput.Main;
             if (input != null) input.Released += OnTap;
-            if (ufo != null) ufo.Dashed += OnDashed;
+            if (ufo != null) ufo.Moved += OnMoved;
             Monster.Killed += OnKilled;
             Monster.Escaped += OnEscaped;
             if (waves != null) waves.BossEnded += OnBossEnded;
@@ -83,7 +85,7 @@ namespace BouncyUFO
         private void OnDestroy()
         {
             if (input != null) input.Released -= OnTap;
-            if (ufo != null) ufo.Dashed -= OnDashed;
+            if (ufo != null) ufo.Moved -= OnMoved;
             Monster.Killed -= OnKilled;
             Monster.Escaped -= OnEscaped;
             if (waves != null) waves.BossEnded -= OnBossEnded;
@@ -95,25 +97,36 @@ namespace BouncyUFO
         {
             yield return null; // 다른 부품들이 Start를 마치도록 한 프레임 쉰다
 
-            // 1) 조작법
-            yield return Say(ufo.transform, 16f, "tut.intro1", "tut.intro2", "tut.ctrl1", "tut.ctrl2", "tut.ctrl3", "tut.ctrl4");
-            dashes = 0;
-            while (dashes < 2)
+            // 11/29 순서(사용자 결정): 좌우 이동 → 지구 체력이 닳는 걸 보여 주기 → 쏘기. 쏘기를 배우기 전엔 못 쏜다
+            // (먼저 쏘기를 배우면 지구로 떨어지는 몬스터를 맞혀 버려서 체력이 닳는 걸 못 봄)
+            if (ufo != null) ufo.FireLocked = true;
+
+            // 1) 좌우 이동
+            yield return Say(ufo.transform, 16f, "tut.intro1", "tut.intro2", "tut.basic", "tut.ctrl1", "tut.ctrl4");
+            movedLeft = movedRight = false;
+            while (!movedLeft || !movedRight)
             {
-                SetHint(Localization.Get("tut.hint.dash") + " (" + dashes + "/2)");
+                // 아직 안 해 본 쪽만 남긴다: "< >" → ">"
+                string arrows = (movedLeft ? "" : "<") + (!movedLeft && !movedRight ? " " : "") + (movedRight ? "" : ">");
+                SetHint(Localization.Get("tut.hint.move") + "  " + arrows);
                 yield return null;
             }
             SetHint(null);
             yield return Wait(0.8f);
 
-            // 1.5) 지구 강조(11/28): 지켜야 할 것 → 몬스터가 닿으면 체력이 준다(직접 보여 줌)
+            // 2) 지구 강조(11/28): 지켜야 할 것 → 몬스터가 닿으면 체력이 준다(직접 보여 줌, 아직 못 쏨)
             yield return EarthStep();
 
-            // 2) 몬스터 3종 (GameAssets.monsters: 떼거리형, 돌진형, 덩치형)
+            // 3) 쏘기 설명 → 바로 톤톤을 쏴서 잡아 보기(11/29 사용자 결정: 따로 '한 발 쏘기' 단계 없음)
+            yield return Say(ufo.transform, 16f, "tut.ctrl2", "tut.ctrl3");
+
+            // 4) 몬스터 3종 (GameAssets.monsters: 톤톤, 로로, 푸푸 — 11/29 09 문서)
             var monsters = GameAssets.Instance.monsters;
             yield return Encounter(monsters[0], false, "tut.hint.ram", "tut.swarm1", "tut.swarm2", "tut.swarm3");
             yield return Encounter(monsters[1], false, "tut.hint.ram", "tut.charger1", "tut.charger2");
             yield return Encounter(monsters[2], false, "tut.hint.ram", "tut.tank1", "tut.tank2", "tut.tank3");
+            // 2.5) 콤보(11/29, 08 문서 6절): 연속으로 잡으면 콤보, 지구에 닿으면 끊김
+            yield return Say(null, 0f, "tut.combo1", "tut.combo2");
 
             // 3) 골드 운석(놓쳐도 다음으로)
             yield return Encounter(GameAssets.Instance.meteor, true, "tut.hint.meteor", "tut.meteor1", "tut.meteor2", "tut.meteor3");
@@ -130,6 +143,7 @@ namespace BouncyUFO
                 var boss = waves.StartBoss(Config.tutorialBossHpMultiplier);
                 if (boss == null) break;
                 LockControls(true);
+                Hunt(false);
                 boss.ApproachBoost = ApproachBoost;
                 float patrolY = PlayArea.Top - boss.Definition.patrolStartFraction * PlayArea.Size.y;
                 while (boss.IsAlive && boss.transform.position.y > patrolY + U(2f)) yield return null;
@@ -140,9 +154,11 @@ namespace BouncyUFO
                     yield return Say(boss.transform, 22f, "tut.boss1", "tut.boss2", "tut.boss3", "tut.boss4");
                 }
                 LockControls(false);
+                Hunt(true);
                 SetTarget(boss.transform, 22f);
                 SetHint(Localization.Get("tut.hint.boss"));
                 while (!bossDone) yield return null;
+                Hunt(false);
                 SetTarget(null, 0f);
                 SetHint(null);
                 if (bossKilled) break;
@@ -206,6 +222,7 @@ namespace BouncyUFO
             while (true)
             {
                 float r = U(def.hitRadiusPx) * def.scale;
+                Hunt(false); // 강조·설명이 끝날 때까지 못 쏨 + 날아가던 총알 지움
                 var m = waves.Spawner.SpawnAt(def, new Vector2(0f, PlayArea.Top + r), 1f, 1f);
                 if (m == null) yield break;
                 watching = m;
@@ -223,9 +240,11 @@ namespace BouncyUFO
                     yield return Say(m.transform, half, keys);
                 }
                 LockControls(false);
+                Hunt(true); // 이제 쏴서 잡기
                 SetTarget(m.transform, half);
                 SetHint(Localization.Get(hintKey));
                 while (outcome == Outcome.None) yield return null;
+                Hunt(false);
                 SetTarget(null, 0f);
                 SetHint(null);
                 watching = null;
@@ -270,6 +289,17 @@ namespace BouncyUFO
         private void LockControls(bool locked)
         {
             if (ufo != null) ufo.InputLocked = locked;
+            if (locked && Bullets.Current != null) Bullets.Current.ClearAll();
+        }
+
+        /// <summary>
+        /// 튜토리얼 발사 켜기·끄기(11/29): 몬스터를 직접 잡는 동안만 쏠 수 있다. 끌 때는 날아가던 총알도 지운다
+        /// (안 그러면 쏘던 총알이 다음에 나오는 몬스터를 설명 전에 잡아 버린다). 꺼진 동안 발사 버튼은 회색.
+        /// </summary>
+        private void Hunt(bool on)
+        {
+            if (ufo != null) ufo.FireLocked = !on;
+            if (!on && Bullets.Current != null) Bullets.Current.ClearAll();
         }
 
         private static IEnumerator Wait(float seconds)
@@ -278,7 +308,11 @@ namespace BouncyUFO
             while (Time.unscaledTime < until) yield return null;
         }
 
-        private void OnDashed(Vector2 aim) => dashes++;
+        private void OnMoved(int dir)
+        {
+            if (dir < 0) movedLeft = true;
+            else movedRight = true;
+        }
 
         private void OnKilled(Monster m)
         {

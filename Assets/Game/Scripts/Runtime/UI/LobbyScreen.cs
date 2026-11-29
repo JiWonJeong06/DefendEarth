@@ -26,6 +26,7 @@ namespace BouncyUFO
         private CustomizePanel customize;
         private LeaderboardPanel ranking;
         private SettingsPanel settings;
+        private EncyclopediaPanel dex;
         private ProfilePanel profile;
         private LaunchPanel launch;
         private ConfirmPanel quitConfirm;
@@ -84,6 +85,7 @@ namespace BouncyUFO
             customize = CustomizePanel.Create(transform, panelBase);
             ranking = LeaderboardPanel.Create(transform, panelBase);
             settings = SettingsPanel.Create(transform, panelBase, true);
+            dex = EncyclopediaPanel.Create(transform, panelBase);
             profile = ProfilePanel.Create(transform, panelBase);
             card.Clicked += profile.Open;
             profile.Closed += () => { pilot.Refresh(); Refresh(); };
@@ -100,8 +102,16 @@ namespace BouncyUFO
             var a2 = GameAssets.Instance;
             IconButton("Ranking", a2.iconRanking, 0, new Color(0.35f, 0.55f, 0.9f), ranking.Open);
             IconButton("Settings", a2.iconSettings, 1, new Color(0.45f, 0.5f, 0.6f), settings.Open);
+            IconButton("Dex", a2.iconDex, 2, new Color(0.35f, 0.7f, 0.55f), dex.Open); // 도감(11/29)
 
             Refresh();
+
+            // 11/29: 처음엔 타이틀 → 튜토리얼 → 여기. 아직 닉네임이 없으면 지금 정한다(취소 없음)
+            if (!Nickname.IsSet)
+            {
+                var ask = NicknamePanel.Create(transform, panelBase + 70);
+                ask.Ask(false, _ => Refresh());
+            }
         }
 
         private const float IconSizePx = 22f;   // 엄지로 누르기 좋은 크기(정사각형)
@@ -167,11 +177,10 @@ namespace BouncyUFO
         }
         private void OnLanguageChanged() { if (lobbyUfo != null) Refresh(); }
 
-        /// <summary>튜토리얼을 아직 안 했으면 바로 튜토리얼, 아니면 출격 준비(직업·UFO 고르기).</summary>
+        /// <summary>출격 준비(스테이지·직업·UFO 고르기). 11/29: 튜토리얼은 여기서 시작하지 않는다(처음 켤 때 타이틀 또는 설정에서만).</summary>
         private void OpenLaunch()
         {
-            if (!SaveSystem.Data.tutorialDone) SceneFlow.StartGame();
-            else if (!launch.IsOpen) launch.Open();
+            if (!launch.IsOpen) launch.Open();
         }
 
         private void Update()
@@ -185,6 +194,7 @@ namespace BouncyUFO
                 else if (launch.IsOpen) launch.Close();
                 else if (customize.IsOpen) customize.Close();
                 else if (ranking.IsOpen) ranking.Close();
+                else if (dex.IsOpen) dex.Close();
                 else quitConfirm.Ask("ui.quit_confirm", AppQuit.Now);
             }
         }

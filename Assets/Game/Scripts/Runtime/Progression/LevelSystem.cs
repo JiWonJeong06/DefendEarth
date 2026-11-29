@@ -107,27 +107,42 @@ namespace BouncyUFO
         {
             switch (card.effect)
             {
-                case CardDefinition.Effect.DashPower:
-                    if (ufo != null) ufo.DamageBonus += Mathf.RoundToInt(card.value);
+                // ---- 11/29 자동 발사 증강(07 문서 5절) ----
+                // 11/29: 피해(공격력) 요소 삭제 → 탄속·탄창·장전
+                case CardDefinition.Effect.BulletSpeed:
+                    if (ufo != null) ufo.BulletSpeedBonus += card.value;
                     break;
-                case CardDefinition.Effect.DashRange:
-                    if (ufo != null) ufo.RangeMultiplier += card.value;
+                case CardDefinition.Effect.SmallMagazine:
+                    if (ufo != null) ufo.MagazineBonus += Mathf.Max(1, Mathf.RoundToInt(card.value));
                     break;
-                case CardDefinition.Effect.BodySize:
-                    if (ufo != null) ufo.BodyScale += card.value;
+                case CardDefinition.Effect.FireRate:
+                case CardDefinition.Effect.SmallFireRate:
+                    if (ufo != null) ufo.FireRateBonus += card.value;
                     break;
-                case CardDefinition.Effect.ChainDamage:
-                    if (ufo != null) ufo.ChainDamageBonus += Mathf.RoundToInt(card.value);
+                case CardDefinition.Effect.BulletSize:
+                case CardDefinition.Effect.SmallBulletSize:
+                    if (ufo != null) ufo.BulletSizeBonus += card.value;
+                    break;
+                case CardDefinition.Effect.PierceUp:
+                    if (ufo != null) ufo.PierceBonus += Mathf.Max(1, Mathf.RoundToInt(card.value));
+                    break;
+                case CardDefinition.Effect.BounceShot:
+                    if (ufo != null) ufo.WallBounces += Mathf.Max(1, Mathf.RoundToInt(card.value));
+                    break;
+                case CardDefinition.Effect.BiggerMagazine:
+                    if (ufo != null) ufo.MagazineBonus += Mathf.Max(1, Mathf.RoundToInt(card.value));
+                    break;
+                case CardDefinition.Effect.FastReload:
+                case CardDefinition.Effect.SmallReload:
+                    if (ufo != null) ufo.ReloadMultiplier *= Mathf.Clamp(1f - card.value, 0.2f, 1f);
                     break;
                 case CardDefinition.Effect.HealEarth:
                     GameSession.Instance?.Earth?.Heal(Mathf.RoundToInt(card.value * JobTypes.Current.healMultiplier)); // 정비사 2배
                     break;
                 case CardDefinition.Effect.Shockwave:
-                    RunAugments.ShockwaveDamage += Mathf.RoundToInt(card.value);
+                    RunAugments.ShockwaveDamage += card.value;
+                    RunAugments.ShockwaveStacks++;
                     RunAugments.ShockwaveRadiusPx = RunAugments.ShockwaveRadiusPx <= 0f ? 26f : RunAugments.ShockwaveRadiusPx + 6f;
-                    break;
-                case CardDefinition.Effect.Crit:
-                    RunAugments.CritChance = Mathf.Min(0.75f, RunAugments.CritChance + card.value);
                     break;
                 case CardDefinition.Effect.Magnet:
                     RunAugments.ShardChanceBonus += card.value;
@@ -139,14 +154,8 @@ namespace BouncyUFO
                     RunAugments.ShieldsLeft += add; // 산 바로 다음 웨이브부터
                     break;
                 // ---- 11/28 추가 ----
-                case CardDefinition.Effect.SmallPower:
-                    if (ufo != null) ufo.DamageBonus += Mathf.RoundToInt(card.value);
-                    break;
                 case CardDefinition.Effect.SmallRepair:
                     GameSession.Instance?.Earth?.Heal(Mathf.RoundToInt(card.value * JobTypes.Current.healMultiplier));
-                    break;
-                case CardDefinition.Effect.SmallRange:
-                    if (ufo != null) ufo.RangeMultiplier += card.value;
                     break;
                 case CardDefinition.Effect.GoldBag:
                     RunAugments.GoldBonus += card.value;
@@ -154,17 +163,11 @@ namespace BouncyUFO
                 case CardDefinition.Effect.LuckyShard:
                     RunAugments.ShardChanceBonus += card.value;
                     break;
-                case CardDefinition.Effect.SmallBody:
-                    if (ufo != null) ufo.BodyScale += card.value;
-                    break;
                 case CardDefinition.Effect.SlowRay:
                     RunAugments.MonsterSlow = Mathf.Min(0.5f, RunAugments.MonsterSlow + card.value);
                     break;
                 case CardDefinition.Effect.MeteorHunter:
                     RunAugments.MeteorGoldBonus += card.value;
-                    break;
-                case CardDefinition.Effect.Rebound:
-                    if (ufo != null) ufo.ReboundBonus += Mathf.RoundToInt(card.value);
                     break;
                 case CardDefinition.Effect.Frost:
                     RunAugments.FrostSeconds += card.value;
@@ -173,16 +176,10 @@ namespace BouncyUFO
                     RunAugments.VampireHeal += Mathf.RoundToInt(card.value);
                     break;
                 case CardDefinition.Effect.BossHunter:
-                    RunAugments.BossDamage += Mathf.RoundToInt(card.value);
-                    break;
-                case CardDefinition.Effect.DoubleDash:
-                    if (ufo != null) ufo.ExtraDashes += Mathf.Max(1, Mathf.RoundToInt(card.value));
+                    RunAugments.BossDamage += card.value;
                     break;
                 case CardDefinition.Effect.PoisonCloud:
-                    RunAugments.PoisonDamage += Mathf.Max(1, Mathf.RoundToInt(card.value));
-                    break;
-                case CardDefinition.Effect.Pierce:
-                    if (ufo != null) ufo.GravityScale = Mathf.Max(0.3f, ufo.GravityScale * (1f - card.value));
+                    RunAugments.PoisonDamage += Mathf.Max(0.5f, card.value);
                     break;
                 case CardDefinition.Effect.EarthTurret:
                     RunAugments.TurretDamage += Mathf.Max(1, Mathf.RoundToInt(card.value));

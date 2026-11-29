@@ -20,7 +20,7 @@ namespace BouncyUFO
 
         private const float XpWidthPx = 100f;
         private const float XpY = 2f;
-        private static readonly string[] StatKeys = { "profile.playtime", "profile.runs", "profile.best", "profile.bestwave" };
+        private static readonly string[] StatKeys = { "profile.playtime", "profile.runs", "profile.best", "ui.profile.combo" }; // 11/29: 최고 웨이브 → 최고 콤보
 
         /// <summary>"꾸미기"를 눌렀을 때(이 창은 닫힌다).</summary>
         public event Action CustomizeRequested;
@@ -108,7 +108,7 @@ namespace BouncyUFO
             GameText.SetPlain(statValues[0], string.Format(Localization.Get("profile.time_hm"), minutes / 60, minutes % 60));
             GameText.SetPlain(statValues[1], d.totalRuns.ToString());
             GameText.SetPlain(statValues[2], d.bestScore.ToString());
-            GameText.SetPlain(statValues[3], d.bestWave.ToString());
+            GameText.SetPlain(statValues[3], d.bestCombo.ToString());
         }
     }
 }

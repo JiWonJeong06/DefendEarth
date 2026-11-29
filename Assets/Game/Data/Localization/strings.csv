@@ -36,24 +36,24 @@ card.meteor.desc,운석 골드 +20%,Meteor gold +20%,隕石ゴールド +20%
 card.rebound.name,반사 돌진,Rebound Ram,反射突進
 card.rebound.desc,돌진 중 벽에 튕기면 그 돌진 피해 +2,After a wall bounce the dash deals +2,壁で跳ねるとその突進のダメージ +2
 card.frost.name,얼음,Frost,氷結
-card.frost.desc,부딪힌 몬스터가 2초 동안 느려짐,Rammed monsters slow down for 2s,当たったモンスターが2秒間遅くなる
+card.frost.desc,총알에 맞은 몬스터가 2초 동안 느려짐,Monsters hit slow down for 2s,当たったモンスターが2秒間遅くなる
 card.leech.name,흡혈 수리,Leech Repair,吸血修理
 card.leech.desc,몬스터 10마리를 잡을 때마다 지구 체력 5 회복,Every 10 kills restore 5 Earth HP,10体倒すごとに地球の体力を5回復
 card.boss.name,보스 사냥꾼,Boss Hunter,ボスハンター
-card.boss.desc,보스에게 주는 돌진 피해 +3,Ram damage to bosses +3,ボスへの体当たりダメージ +3
+card.boss.desc,보스에게 주는 총알 피해 +3,Bullet damage to bosses +3,ボスへの弾ダメージ +3
 card.double.name,두 번 돌진,Double Dash,二段突進
 card.double.desc,공중에서 한 번 더 조준해 돌진,Aim and dash once more in midair,空中でもう一度狙って突進
 card.poison.name,독구름,Poison Cloud,毒雲
-card.poison.desc,부딪힌 몬스터가 3초 동안 매초 피해 1,Rammed monsters take 1 damage per second for 3s,当たったモンスターに3秒間毎秒1ダメージ
+card.poison.desc,총알에 맞은 몬스터가 3초 동안 매초 피해 1,Monsters hit take 1 damage per second for 3s,当たったモンスターに3秒間毎秒1ダメージ
 card.pierce.name,관통,Pierce,貫通
 card.pierce.desc,돌진할 때 덜 떨어져서 더 멀리 날아감,Dash falls slower and flies farther,突進中に落ちにくく遠くまで飛ぶ
 card.turret.name,지구 포탑,Earth Turret,地球タレット
 card.turret.desc,5초마다 지구에 가장 가까운 몬스터에 피해 2,Every 5s hits the monster closest to Earth for 2,5秒ごとに地球に一番近い敵に2ダメージ
 ui.levelup,레벨 업!,Level Up!,レベルアップ！
 ui.choose_card,카드 1장을 고르세요,Choose a card,カードを1枚選んでね
-monster.swarm,떼거리 몬스터,Swarmer,むれモンスター
-monster.charger,돌진 몬스터,Charger,とっしんモンスター
-monster.tank,덩치 몬스터,Bruiser,でかモンスター
+monster.swarm,톤톤,TonTon,トントン
+monster.charger,로로,RoRo,ロロ
+monster.tank,푸푸,PuPu,ププ
 monster.boss1,보스,Boss,ボス
 meteor.gold,골드 운석,Gold Meteor,ゴールド隕石
 ui.result.title,지구가 함락됐어요!,Earth has fallen!,地球が落ちちゃった！
@@ -69,27 +69,27 @@ ui.gold.wallet,가진 골드,Total Gold,所持ゴールド
 ui.tap_retry,화면을 눌러 다시 하기,Tap to play again,タップでもう一度
 tut.intro1,안녕하세요! 지구를 지키는 UFO 조종사가 되신 걸 환영해요.,Hello! Welcome aboard as Earth's UFO pilot.,ようこそ！地球を守るUFOパイロットさん。
 tut.intro2,네모 안에 있는 것이 당신의 UFO예요.,The one in the box is your UFO.,四角の中にいるのがあなたのUFOだよ。
-tut.ctrl1,화면 아무 곳이나 꾹 누른 채 손가락을 뒤로 당겨 보세요.,Press and hold anywhere then pull your finger back.,画面のどこでも長押しして 指を後ろに引いてね。
-tut.ctrl2,새총처럼 당긴 반대쪽으로 날아가요. 점선이 날아갈 길이에요.,Like a slingshot you fly the opposite way. The dots show your path.,パチンコのように反対側へ飛ぶよ。点線が飛ぶ道だよ。
-tut.ctrl3,손을 떼면 슝! 날아갔다가 다시 땅으로 내려와요.,Let go and whoosh! You fly then drop back down.,指を離すとビュン！飛んでからまた地面に戻るよ。
-tut.ctrl4,직접 두 번 날아 보세요!,Try flying twice!,2回飛んでみよう！
+tut.ctrl1,왼쪽 아래 조이스틱을 좌우로 밀면 그쪽으로 움직여요. 많이 밀수록 빨라요.,Push the joystick at the bottom left to move. Push further to go faster.,左下のスティックを左右に倒すと動くよ。大きく倒すほど速いよ。
+tut.ctrl2,오른쪽 아래 발사 버튼을 누르고 있으면 총알이 계속 나가요.,Hold the fire button at the bottom right to keep shooting.,右下の発射ボタンを押している間 弾が出続けるよ。
+tut.ctrl3,탄창이 비면 잠깐 장전해요. 버튼 위 숫자가 남은 총알이고 UFO 아래 노란 바가 장전 중이에요.,When the magazine is empty you reload. The number on the button is your ammo and the yellow bar under the UFO shows reloading.,弾が切れると少しリロードするよ。ボタンの数字が残りの弾で UFOの下の黄色いバーがリロード中のしるし。
+tut.ctrl4,직접 왼쪽과 오른쪽으로 움직여 보세요!,Try moving left and right!,左と右に動いてみよう！
 tut.earth1,여기 아래가 우리가 지켜야 할 지구예요!,Down here is Earth - the planet we protect!,この下が守るべき地球だよ！
 tut.earth2,몬스터가 지구에 닿으면 지구 체력이 줄어들어요. 잘 보세요!,If a monster touches Earth its HP drops. Watch!,モンスターが地球に触れると体力が減るよ。見ててね！
 tut.hint.watch,잘 보세요!,Watch!,見ててね！
 tut.earth3,봤죠? 지구 체력이 줄었어요! 아래 체력 바를 꼭 확인하세요.,See? Earth lost HP! Keep an eye on the bar below.,見た？地球の体力が減ったよ！下のバーを確認してね。
-tut.earth4,체력이 0이 되면 지구가 무너져요. 몬스터가 닿기 전에 박치기로 막아요!,At 0 HP Earth falls. Ram monsters before they reach it!,0になると地球が崩れるよ。届く前に体当たりで止めよう！
+tut.earth4,체력이 0이 되면 지구가 무너져요. 몬스터가 닿기 전에 총알로 막아요!,At 0 HP Earth falls. Shoot monsters before they reach it!,0になると地球が崩れるよ。届く前に弾で止めよう！
 tut.hint.dash,꾹 누르고 뒤로 당겼다 놓기,Hold and pull back then release,長押しで引いて離す
-tut.hint.ram,날아가서 몬스터를 들이받으세요!,Fly into the monster!,飛んでモンスターに体当たり！
-tut.hint.meteor,운석을 들이받아 부숴 보세요!,Ram the meteor to break it!,隕石に体当たりして壊そう！
-tut.hint.boss,보스를 여러 번 들이받으세요!,Ram the boss again and again!,ボスに何度も体当たり！
+tut.hint.ram,몬스터 밑에서 발사 버튼을 누르세요!,Get under the monster and hold fire!,モンスターの下で発射ボタンを押そう！
+tut.hint.meteor,운석을 맞혀서 부숴 보세요!,Shoot the meteor to break it!,隕石を撃って壊そう！
+tut.hint.boss,보스를 계속 맞히세요!,Keep shooting the boss!,ボスを撃ち続けよう！
 tut.retry,놓쳤어요. 다시 해 볼까요?,Missed it. Let's try again!,逃しちゃった。もう一度！
-tut.swarm1,몬스터가 나타났어요!,A monster appeared!,モンスターが出た！
-tut.swarm2,날아가는 UFO에 부딪힌 몬스터만 피해를 입어요. 서 있을 때는 그냥 지나가요.,Only monsters hit by a flying UFO take damage. A resting UFO lets them pass.,飛んでいるUFOに当たったモンスターだけがダメージを受けるよ。止まっているとすり抜けるよ。
-tut.swarm3,몬스터가 지구에 닿으면 지구 체력이 줄어요. 날아가서 들이받으세요!,Monsters that reach Earth hurt it. Fly and ram it!,モンスターが地球に届くと体力が減るよ。飛んで体当たりしよう！
-tut.charger1,이번엔 돌진 몬스터예요.,This one is a Charger.,今度はとっしんモンスターだよ。
-tut.charger2,잠깐 멈칫했다가 아주 빠르게 내려와요. 멈칫할 때를 노리세요!,It pauses then dives down fast. Hit it while it pauses!,一度止まってから素早く降りてくるよ。止まった時がチャンス！
-tut.tank1,덩치 몬스터예요.,This is a Tank.,大きいモンスターだよ。
-tut.tank2,튼튼하고 잘 밀리지 않아서 여러 번 들이받아야 해요.,It is tough and barely moves so ram it several times.,丈夫であまり飛ばないので何度も体当たりしよう。
+tut.swarm1,톤톤이 나타났어요!,A TonTon appeared!,トントンが出た！
+tut.swarm2,가장 많이 나오는 몬스터예요. 총알 한 발이면 잡혀요.,The most common monster. One bullet takes it down.,一番よく出るモンスター。弾1発で倒せるよ。
+tut.swarm3,지구에 닿으면 지구 체력이 줄어요. 밑으로 가서 맞히세요!,If it reaches Earth Earth loses HP. Get under it and shoot!,地球に届くと体力が減るよ。下に行って撃とう！
+tut.charger1,이번엔 로로예요.,This one is RoRo.,今度はロロだよ。
+tut.charger2,몸을 떨며 멈칫했다가 한 번 아주 빠르게 내려와요. 미리 밑에서 기다려요!,It shakes and pauses then dives fast once. Wait below it!,ぶるっと止まってから一度だけ素早く降りてくるよ。下で待とう！
+tut.tank1,푸푸예요.,This is PuPu.,ププだよ。
+tut.tank2,몸 주위를 도는 큰 방패가 총알을 막아요. 방패가 반대쪽에 있을 때 쏘세요!,A big shield circling it blocks bullets. Shoot when the shield is on the other side!,まわりを回る大きな盾が弾を防ぐよ。盾が反対側にある時に撃とう！
 tut.tank3,지구에 닿으면 피해가 아주 커요. 조심하세요!,It hurts Earth a lot if it reaches it. Careful!,地球に届くと大ダメージ。気をつけて！
 tut.meteor1,골드 운석이에요!,It's a gold meteor!,ゴールド隕石だよ！
 tut.meteor2,부수면 골드가 나와요. 골드로 로비에서 UFO를 강화할 수 있어요.,Break it for gold. Spend gold in the lobby on upgrades.,壊すとゴールドが出るよ。ロビーで強化に使えるよ。
@@ -99,8 +99,8 @@ tut.boss2,체력이 아주 많아서 여러 번 들이받아야 해요. 위쪽 �
 tut.boss3,보스는 좌우로 오가며 부하 몬스터를 불러요. 부하도 처치하세요!,The boss moves side to side and calls minions. Beat them too!,ボスは左右に動きながら手下を呼ぶよ。手下も倒そう！
 tut.boss4,보스를 물리치면 골드를 많이 받아요. 힘내세요!,Beating the boss gives lots of gold. Good luck!,ボスを倒すとゴールドがたくさん！がんばって！
 tut.end1,보스를 물리쳤어요! 튜토리얼 완료!,You beat the boss! Tutorial complete!,ボスを倒した！チュートリアル完了！
-tut.end2,이제부터는 웨이브가 끝없이 이어지고 갈수록 강해져요.,From now on waves never end and keep getting stronger.,これからはウェーブが終わりなく続いてどんどん強くなるよ。
-tut.end3,지구를 몇 웨이브까지 지킬 수 있을까요? 행운을 빌어요!,How many waves can you protect Earth? Good luck!,何ウェーブまで地球を守れるかな？幸運を祈るよ！
+tut.end2,이제 1-1부터 라운드를 하나씩 깨 나가요. 라운드마다 4분 버티기와 보스가 있어요.,Now clear the rounds one by one from 1-1. Each round has a 4-minute defense and bosses.,これから1-1から順にラウンドをクリアしよう。各ラウンドに4分の防衛とボスがいるよ。
+tut.end3,지구를 끝까지 지켜 낼 수 있을까요? 행운을 빌어요!,Can you protect Earth to the end? Good luck!,最後まで地球を守れるかな？幸運を祈るよ！
 tut.end4,골드는 로비에서 새 UFO를 여는 데 써요. 여러 UFO를 써 보세요!,Spend gold in the lobby to unlock new UFOs. Try them all!,ゴールドはロビーで新しいUFOの解放に使うよ。いろいろ試してね！
 tut.skip,건너뛰기,Skip,スキップ
 tut.skip_confirm,튜토리얼을 건너뛸까요?,Skip the tutorial?,チュートリアルをスキップする？
@@ -128,9 +128,9 @@ ui.settings.tutorial,튜토리얼 하기,Play tutorial,チュートリアルを�
 ui.settings.tutorial_confirm,지금 판을 끝내고 튜토리얼을 할까요?,End this game and play the tutorial?,今のゲームを終えてチュートリアルをする？
 ui.settings.tutorial_done,다음 판에서 튜토리얼이 나와요,The tutorial will play next game,次のゲームでチュートリアルが出るよ
 ui.settings.credits,크레딧·라이선스,Credits & Licenses,クレジット・ライセンス
-ui.credits.license,폰트 라이선스 보기,View font license,フォントのライセンス
+ui.credits.license,폰트 라이선스 보기,View font licenses,フォントのライセンス
 ui.credits.back,크레딧으로,Back to credits,クレジットへ
-ui.credits.body,통통 UFO\n만든 곳: KKANGJUNG\n\n폰트: 갈무리 (Galmuri)\n© 2019-2025 Lee Minseo\nSIL Open Font License 1.1\n\n그림: 개발 중 임시 그림,Bouncy UFO\nMade by KKANGJUNG\n\nFont: Galmuri\n© 2019-2025 Lee Minseo\nSIL Open Font License 1.1\n\nArt: work-in-progress placeholders,ぽよぽよUFO\n制作: KKANGJUNG\n\nフォント: Galmuri\n© 2019-2025 Lee Minseo\nSIL Open Font License 1.1\n\nイラスト: 開発中の仮素材
+ui.credits.body,통통 UFO\n만든 곳: KKANGJUNG\n\n폰트: 배민 주아체 (Jua)\n© The Jua Project Authors\n폰트: M PLUS Rounded 1c\n© The Rounded M+ Project Authors\n폰트: 갈무리 (Galmuri)\n© 2019-2025 Lee Minseo\n모두 SIL Open Font License 1.1\n\n그림: 개발 중 임시 그림,Bouncy UFO\nMade by KKANGJUNG\n\nFont: Jua\n© The Jua Project Authors\nFont: M PLUS Rounded 1c\n© The Rounded M+ Project Authors\nFont: Galmuri\n© 2019-2025 Lee Minseo\nAll under SIL Open Font License 1.1\n\nArt: work-in-progress placeholders,ぽよぽよUFO\n制作: KKANGJUNG\n\nフォント: Jua\n© The Jua Project Authors\nフォント: M PLUS Rounded 1c\n© The Rounded M+ Project Authors\nフォント: Galmuri\n© 2019-2025 Lee Minseo\nすべて SIL Open Font License 1.1\n\nイラスト: 開発中の仮素材
 ui.custom.hairstyle,머리 모양,Hair style,髪型
 ui.custom.haircolor,머리색,Hair color,髪の色
 ui.custom.skin,피부색,Skin,肌の色
@@ -181,19 +181,19 @@ profile.bestwave,최고 웨이브,Best wave,最高ウェーブ
 profile.time_hm,{0}시간 {1}분,{0}h {1}m,{0}時間{1}分
 ui.ufo,UFO,UFO,UFO
 ufo.basic.name,기본형,Classic,ノーマル
-ufo.basic.desc,균형 잡힌 UFO,A balanced UFO,バランス型
+ufo.basic.desc,직선 1줄 / 탄창 6발 / 장전 빠름,Single shot / 6-round magazine / fast reload,直線1列 / 6発 / リロード速め
 ufo.wide.name,넓은접시형,Wide Dish,ワイド
-ufo.wide.desc,몸통 1.5배 / 돌진 짧게,Body x1.5 / shorter dash,体1.5倍 / 突進短め
-ufo.magnet.name,자석형,Magnet,マグネット
-ufo.magnet.desc,운석 골드 +30% / 연쇄 약함,Meteor gold +30% / weak chain,隕石ゴールド+30% / 連鎖弱め
+ufo.wide.desc,샷건 3갈래 / 사거리 짧음 / 느림,3-way shotgun / short range / slow,ショットガン3方向 / 射程短め / 遅い
+ufo.magnet.name,레이저형,Laser,レーザー
+ufo.magnet.desc,화면 끝까지 일자 레이저 / 처음 닿은 적 하나,Straight laser to the top / hits the first enemy,画面の端までまっすぐレーザー / 最初の敵1体
 ufo.drill.name,드릴형,Drill,ドリル
-ufo.drill.desc,피해 +1 / 단단한 적 +2 / 몸통 작게,Dmg +1 / +2 vs tough / small body,ダメージ+1 / 硬い敵+2 / 体小さめ
+ufo.drill.desc,몸통 박치기 / 올라가는 동안 닿은 적을 부숨,Body ram / smashes enemies while rising,体当たり / 上昇中にふれた敵を壊す
 nick.apply,적용하기,Apply,適用
 ui.custom.apply,적용,Apply,適用
 ui.custom.revert,되돌리기,Revert,元に戻す
 ui.custom.discard_confirm,적용하지 않고 나갈까요?,Leave without applying?,適用せずに閉じる？
 shop.title,우주 상점,Space Shop,宇宙ショップ
-shop.next,다음에 사기,Buy later,また今度
+shop.next,떠나기,Leave,出発
 shop.refresh,새로고침,Refresh,更新
 shop.sold,구매 완료,Bought,購入済み
 shop.empty,지금 다이아로 살 수 있는 증강이 없어요,No augments you can afford right now,今のダイヤで買える強化はないよ
@@ -205,7 +205,7 @@ tut.gift,튜토리얼 선물로 다이아를 조금 더 드릴게요!,Here are s
 tut.shop1,웨이브가 끝나면 상점 우주선이 와요!,After each wave a shop ship arrives!,ウェーブが終わるとショップ船が来るよ！
 tut.shop2,우주선이 다 내려오면 상점이 열려요. 다이아로 증강을 사서 강해지세요.,When it finishes landing the shop opens. Buy augments with diamonds.,降りてくるとショップが開くよ。ダイヤで強化を買おう。
 tut.shop3,가진 다이아 이하 가격의 증강만 나와요. 같은 진열품은 한 번씩 살 수 있어요.,Only augments you can afford appear. Each item can be bought once.,買える値段の強化だけ並ぶよ。同じ品は1回ずつ買えるよ。
-tut.shop4,새로고침도 다이아로 할 수 있고 안 사려면 다음에 사기를 누르세요.,You can refresh with diamonds or tap Buy later to leave.,ダイヤで更新もできるよ。買わないならまた今度を押してね。
+tut.shop4,새로고침도 다이아로 할 수 있고 다 샀으면 떠나기를 누르세요.,You can refresh with diamonds. Tap Leave when you are done.,ダイヤで更新もできるよ。買い物が終わったら出発を押してね。
 tut.shop5,산 증강은 이번 판이 끝날 때까지 유지돼요.,Augments you buy last until this run ends.,買った強化はこのプレイが終わるまで続くよ。
 launch.title,출격 준비,Launch Prep,出撃準備
 launch.job,직업,Job,職業
@@ -227,12 +227,102 @@ shop.free,무료,Free,無料
 job.rookie.name,신입,Rookie,新人
 job.rookie.desc,특별한 능력 없음,No special ability,特別な能力なし
 job.pilot.name,파일럿,Pilot,パイロット
-job.pilot.desc,돌진 15% 더 멀리,Dash 15% farther,突進が15%遠くへ
-job.brawler.name,격투가,Brawler,格闘家
-job.brawler.desc,돌진 피해 +1 / 연쇄 피해 +1,Dash dmg +1 / chain dmg +1,突進ダメージ+1 / 連鎖+1
+job.pilot.desc,이동 속도 +15%,Move speed +15%,移動速度 +15%
+job.brawler.name,사수,Gunner,射手
+job.brawler.desc,탄속 +25% / 탄창 +2,Bullet speed +25% / magazine +2,弾速+25% / マガジン+2
 job.merchant.name,상인,Merchant,商人
 job.merchant.desc,다이아 운석 +1 / 증강 1 싸게,Diamond meteor +1 / augments 1 cheaper,ダイヤ隕石+1 / 強化が1安い
 job.engineer.name,정비사,Engineer,整備士
 job.engineer.desc,지구 체력 +30 / 지구 회복 2배,Earth HP +30 / repair x2,地球体力+30 / 回復2倍
 job.scientist.name,과학자,Scientist,科学者
 job.scientist.desc,상점 4칸 / 첫 새로고침 무료,Shop shows 4 / first refresh free,ショップ4枠 / 最初の更新無料
+card.bdamage.name,탄 피해,Bullet Power,弾パワー
+card.bdamage.desc,총알 피해 +1,Bullet damage +1,弾ダメージ +1
+card.firerate.name,연사,Rapid Fire,連射
+card.firerate.desc,총알을 15% 더 빨리 쏨,Fire 15% faster,15% 速く撃つ
+card.bsize.name,큰 탄,Big Bullet,ビッグ弾
+card.bsize.desc,총알 크기 30% 증가(맞는 범위도),Bullets 30% bigger (hit area too),弾が30% 大きくなる(当たり範囲も)
+card.piercing.name,관통,Pierce,貫通
+card.piercing.desc,총알이 몬스터를 1마리 더 뚫고 지나감,Bullets pass through 1 more monster,弾がもう1体貫通する
+card.smalldamage.name,작은 힘,Small Power,スモールパワー
+card.smalldamage.desc,총알 피해 +0.5,Bullet damage +0.5,弾ダメージ +0.5
+card.smallrate.name,조금 빨리,Bit Faster,ちょっと速く
+card.smallrate.desc,총알을 5% 더 빨리 쏨,Fire 5% faster,5% 速く撃つ
+card.smallsize.name,조금 큰 탄,Bullet Up,弾アップ
+card.smallsize.desc,총알 크기 10% 증가,Bullets 10% bigger,弾が10% 大きくなる
+card.bounce.name,벽 반사 탄,Bounce Shot,反射弾
+card.bounce.desc,총알이 벽과 천장에 한 번 튕김,Bullets bounce once off walls and ceiling,弾が壁と天井で1回跳ね返る
+card.magazine.name,탄창 확장,Big Magazine,マガジン拡張
+card.magazine.desc,탄창 +4발,Magazine +4,マガジン +4発
+card.reload.name,빠른 장전,Quick Reload,クイックリロード
+card.reload.desc,장전 시간 30% 감소,Reload 30% faster,リロード時間 30% 短縮
+monster.lala,라라,LaLa,ララ
+tut.hint.move,조이스틱으로 좌우로 움직이기,Move left and right with the joystick,スティックで左右に動こう
+tut.combo1,몬스터를 잡을 때마다 콤보가 1씩 올라가요!,Each monster you defeat adds 1 to your combo!,モンスターを倒すたびにコンボが1上がるよ！
+tut.combo2,쏜 총알이 아무것도 못 맞히면 콤보가 끊겨요. 잘 노려서 쏘세요! 콤보 10과 20에서 빛 색이 바뀌어요.,If a shot hits nothing your combo breaks. Aim well! Your glow changes color at combo 10 and 20.,撃った弾が何にも当たらないとコンボが途切れるよ。よくねらって撃とう！コンボ10と20で光の色が変わるよ。
+ui.settings.reduceglow,빛 효과 줄이기,Reduce glow,光の演出を減らす
+ui.combo,콤보,COMBO,コンボ
+ui.result.combo,최고 콤보,Best combo,最高コンボ
+ui.profile.combo,최고 콤보,Best combo,最高コンボ
+warn.title,광과민성 발작 경고,Photosensitive Seizure Warning,光過敏性発作に関する注意
+warn.p1,이 게임에는 번쩍이는 빛과 색이 바뀌는 화면 효과가 있습니다.,This game contains flashing lights and color-changing visual effects.,このゲームには光の点滅や色が変わる画面効果があります。
+warn.p2,일부 사람은 이런 빛 자극을 볼 때 발작을 일으킬 수 있습니다. 이전에 발작이나 뇌전증을 겪은 적이 없는 사람에게도 일어날 수 있습니다.,A very small number of people may have seizures when exposed to such light. This can happen even with no history of seizures or epilepsy.,ごく一部の人はこうした光の刺激で発作を起こすことがあります。発作やてんかんの経験がない人にも起こる場合があります。
+warn.p3,어지러움·시야 이상·눈이나 얼굴의 경련·팔다리 떨림·의식 혼란 등이 느껴지면 즉시 게임을 멈추고 의사와 상담하세요.,If you feel dizziness or altered vision or have eye or face twitching or shaking limbs or confusion stop playing at once and consult a doctor.,めまい・視覚の異常・目や顔のけいれん・手足のふるえ・意識の混乱などを感じたら すぐにプレイをやめて医師に相談してください。
+warn.p4,밝은 곳에서 화면과 떨어져서 하고 피곤할 때는 하지 말며 1시간마다 쉬어 주세요.,Play in a well-lit room at a distance from the screen. Avoid playing when tired and take a break every hour.,明るい場所で画面から離れて遊び 疲れているときは避け 1時間ごとに休憩してください。
+warn.p5,설정 > 게임 > 빛 효과 줄이기로 빛 효과를 약하게 할 수 있습니다.,You can tone down light effects in Settings > Game > Reduce glow.,設定 > ゲーム > 光の演出を減らす で光の効果を弱くできます。
+warn.touch,화면을 터치하면 계속합니다,Touch the screen to continue,タッチして続ける
+ui.fire,발사,FIRE,発射
+ui.settings.swap,버튼 위치 바꾸기,Swap controls,ボタン位置を入れ替え
+tut.hint.fire,발사 버튼을 눌러 보세요,Press the fire button,発射ボタンを押そう
+monster.susu,수수,SuSu,スス
+monster.susu_shield,수수(방패),SuSu (Shield),スス(盾)
+monster.charger_shield,로로(방패),RoRo (Shield),ロロ(盾)
+monster.tutu,투투,TuTu,トゥトゥ
+monster.rere,레레,ReRe,レレ
+monster.gogo,고고,GoGo,ゴゴ
+monster.gogo_shield,고고(방패),GoGo (Shield),ゴゴ(盾)
+night.start,밤이 됐다!,Night falls!,夜になった！
+card.bspeed.name,탄속,Fast Shot,弾速アップ
+card.bspeed.desc,총알이 20% 더 빨리 날아감,Bullets fly 20% faster,弾が20% 速く飛ぶ
+card.smallmag.name,작은 탄창,Small Magazine,スモールマガジン
+card.smallmag.desc,탄창 +2발,Magazine +2,マガジン +2発
+card.smallreload.name,조금 빠른 장전,Quicker Reload,ちょっと早いリロード
+card.smallreload.desc,장전 시간 15% 감소,Reload 15% faster,リロード時間 15% 短縮
+tut.basic,튜토리얼에서는 기본형 UFO와 신입 조종사(능력 없음)로 고정돼요. 다른 UFO와 직업은 로비 출격 준비에서 고를 수 있어요.,In the tutorial you always fly the Basic UFO as a Rookie pilot (no ability). Pick other UFOs and jobs in Launch Prep in the lobby.,チュートリアルでは基本型UFOと新人パイロット(能力なし)に固定だよ。ほかのUFOと職業はロビーの出撃準備で選べるよ。
+tut.ctrl5,이제 발사 버튼을 눌러 쏴 보세요!,Now press the fire button and shoot!,発射ボタンを押して撃ってみよう！
+dex.title,도감,Encyclopedia,図鑑
+dex.tab.job,직업,Jobs,職業
+dex.tab.ufo,UFO,UFOs,UFO
+dex.tab.monster,몬스터,Monsters,モンスター
+dex.owned,보유 중,Owned,所持中
+dex.unlock,해금: Lv{0} + {1}골드,Unlock: Lv{0} + {1} gold,解放: Lv{0} + {1}ゴールド
+dex.range.full,화면 끝까지,Full screen,画面の端まで
+dex.ufo.stats,발사 간격 {0}초\n탄창 {1}발 · 장전 {2}초\n탄속 ×{3} · 관통 {4}\n사거리 {5} · 이동 ×{6},Fire rate {0}s\nMagazine {1} · Reload {2}s\nBullet speed ×{3} · Pierce {4}\nRange {5} · Move ×{6},発射間隔 {0}秒\nマガジン {1}発 · リロード {2}秒\n弾速 ×{3} · 貫通 {4}\n射程 {5} · 移動 ×{6}
+dex.monster.stats,첫 등장 {0}\n맞혀야 하는 수 {1} · 지구 피해 {2},First seen {0}\nHits to defeat {1} · Earth damage {2},初登場 {0}\n倒すのに必要な数 {1} · 地球ダメージ {2}
+dex.first,첫 등장 {0},First seen {0},初登場 {0}
+dex.unseen,아직 만나지 못한 몬스터예요.,You have not met this monster yet.,まだ出会っていないモンスターだよ。
+dex.night,(밤),(night),(夜)
+dex.light,라이트 {0}초,{0}s of light,ライト{0}秒
+dex.boss,{0}스테이지 보스,Stage {0} Boss,ステージ{0}ボス
+dex.finalboss,{0}스테이지 진보스,Stage {0} True Boss,ステージ{0}真ボス
+dex.boss.desc,보스예요. 능력: {0},A boss. Abilities: {0},ボスだよ。能力: {0}
+dex.trait.summon,부하 부르기,Summons minions,手下を呼ぶ
+dex.trait.charge,좌우 돌진,Side charge,左右に突進
+dex.trait.shield,방패(잠깐 무적),Shield (briefly invincible),盾(少しの間無敵)
+dex.trait.split,분열,Splits,分裂
+dex.desc.TonTon,그냥 내려오는 가장 흔한 몬스터. 한 발이면 잡혀요.,The most common monster. It just drops down. One shot takes it out.,ただ降りてくる一番よく出るモンスター。1発で倒せるよ。
+dex.desc.RoRo,몸을 떨며 멈칫했다가 한 번 아주 빠르게 내려와요.,It shakes and pauses then dives down fast once.,ぶるっと止まってから一度だけ素早く降りてくるよ。
+dex.desc.PuPu,몸 주위를 도는 큰 방패가 총알을 막아요. 방패가 반대쪽일 때 쏘세요.,A big shield circles it and blocks bullets. Shoot when the shield is on the far side.,まわりを回る大きな盾が弾を防ぐよ。盾が反対側の時に撃とう。
+dex.desc.LaLa,잡으면 2마리로 나뉘고 또 나뉘어요. 큰 것 하나에서 7번 잡아요.,Splits into two when defeated and again after that. Seven kills from one big LaLa.,倒すと2体に分かれてさらに分かれるよ。大きい1体から7回倒せるよ。
+dex.desc.SuSu,화면 가운데쯤 멈춰 좌우로 오가며 지구로 투사체를 쏴요. 투사체는 총알로 부술 수 있어요.,Stops mid-screen and moves side to side shooting at Earth. Its shots can be destroyed.,画面の真ん中あたりで止まって左右に動きながら地球へ撃つよ。弾は撃ち落とせるよ。
+dex.desc.RoRoShield,로로에 큰 방패가 붙었어요. 돌진할 때도 방패가 돌아요.,RoRo with a big shield. The shield keeps circling even while it dives.,盾つきのロロ。突進中も盾が回るよ。
+dex.desc.TuTu,잡히면 터져서 주변 몬스터도 같이 잡고 지구로 투사체 1발을 떨어뜨려요.,Explodes when defeated taking nearby monsters with it and drops one shot at Earth.,倒すと爆発してまわりのモンスターも倒し 地球へ弾を1発落とすよ。
+dex.desc.ReRe,다리로 벽을 잡고 머리를 뻗어 나와요. 다 뻗으면 그 길을 막아요. 머리를 맞히세요.,Grips the wall and stretches its head out. Fully stretched it blocks that lane. Hit the head.,足で壁をつかんで頭をのばしてくるよ。のびきると道をふさぐよ。頭をねらおう。
+dex.desc.SuSuShield,수수에 큰 방패가 붙었어요. 자기 투사체는 막지 않아요.,SuSu with a big shield. It does not block its own shots.,盾つきのスス。自分の弾は防がないよ。
+dex.desc.GoGo,밤에만 나와요. 총알이 통과하고 UFO 라이트를 비춰야 터져요.,Only appears at night. Bullets pass through. Shine the UFO light on it to pop it.,夜だけ出るよ。弾はすり抜けて UFOのライトで照らすと消えるよ。
+dex.desc.GoGoShield,고고에 큰 방패가 붙었어요. 방패가 라이트를 막으면 처음부터 다시 비춰야 해요.,GoGo with a big shield. If the shield blocks the light you start over.,盾つきのゴゴ。盾がライトをさえぎると最初から照らし直しだよ。
+ufo.bomb.name,폭탄형,Bomber,ボム
+ufo.bomb.desc,위로 던진 폭탄을 버튼으로 터뜨림 / 지구에 떨어지면 피해,Lob a bomb and press to detonate / hurts Earth if it lands,上に投げた爆弾をボタンで爆発 / 地球に落ちるとダメージ
+ui.detonate,터뜨리기,BOOM,起爆
+ui.settings.guide,가이드선,Aim guide,ガイド線
+launch.skin_buy,색 해금 {0}골드,Unlock color {0} gold,カラー解放 {0}ゴールド

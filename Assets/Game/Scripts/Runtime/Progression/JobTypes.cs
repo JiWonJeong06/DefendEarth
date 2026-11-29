@@ -12,12 +12,12 @@ namespace BouncyUFO
         public UnlockRule unlock = new UnlockRule();
 
         // ---- 효과(0·1이면 없음) ----
-        /// <summary>돌진 속도 배율(멀리 날기).</summary>
-        public float dashSpeed = 1f;
-        /// <summary>돌진 피해 +.</summary>
-        public int damage;
-        /// <summary>연쇄 피해 +.</summary>
-        public int chainDamage;
+        /// <summary>좌우 이동 속도 배율(11/29).</summary>
+        public float moveSpeed = 1f;
+        /// <summary>총알 속도 +비율(11/29, 피해 대신).</summary>
+        public float bulletSpeed;
+        /// <summary>탄창 +(11/29).</summary>
+        public int magazine;
         /// <summary>다이아 운석을 부술 때 다이아 +.</summary>
         public int diamondBonus;
         /// <summary>상점 증강 가격 -(최소 1).</summary>
@@ -54,10 +54,10 @@ namespace BouncyUFO
         {
             // 0 신입: 능력 없음(처음부터)
             new JobType { nameKey = "job.rookie.name", descKey = "job.rookie.desc" },
-            // 1 파일럿: 돌진 15% 멀리
-            new JobType { nameKey = "job.pilot.name", descKey = "job.pilot.desc", unlock = new UnlockRule { level = 2, gold = 300 }, dashSpeed = 1.15f },
-            // 2 격투가: 돌진 피해 +1, 연쇄 피해 +1
-            new JobType { nameKey = "job.brawler.name", descKey = "job.brawler.desc", unlock = new UnlockRule { level = 3, gold = 500 }, damage = 1, chainDamage = 1 },
+            // 1 파일럿: 이동 속도 +15% (11/29, 옛: 돌진 15% 멀리)
+            new JobType { nameKey = "job.pilot.name", descKey = "job.pilot.desc", unlock = new UnlockRule { level = 2, gold = 300 }, moveSpeed = 1.15f },
+            // 2 사수: 탄속 +25%, 탄창 +2 (11/29 피해 요소 삭제로 바꿈, 옛 격투가). 번호·번역 키는 그대로
+            new JobType { nameKey = "job.brawler.name", descKey = "job.brawler.desc", unlock = new UnlockRule { level = 3, gold = 500 }, bulletSpeed = 0.25f, magazine = 2 },
             // 3 상인: 다이아 운석 +1, 증강 1 싸게
             new JobType { nameKey = "job.merchant.name", descKey = "job.merchant.desc", unlock = new UnlockRule { level = 4, gold = 600 }, diamondBonus = 1, priceDiscount = 1 },
             // 4 정비사: 지구 최대 체력 +30, 지구 회복 2배

@@ -26,6 +26,8 @@ namespace BouncyUFO
         private TextMeshPro gold;
         private TextMeshPro level;
         private SpriteRenderer ufoIcon;
+        private TextMeshPro skinLabel;
+        private int skinIndex; // 보고 있는 스킨(색). 가진 것이면 고른 것으로 저장
         private PilotView pilot;
         private PixelButton launchButton;
         private TextMeshPro stageName;
@@ -91,6 +93,15 @@ namespace BouncyUFO
             SectionTitle("launch.ufo", y);
             ufoIcon = CreateSprite("UfoIcon", null, new Vector2(-62f, y - 30f), 5);
             BuildSection(ufo, y - 18f, -1, false);
+            // 스킨(색) 고르기(11/29): 그림 아래 < 1/7 >. 안 가진 색은 아래 버튼이 "스킨 200골드"
+            var skinPrev = CreateButton("SkinPrev", new Vector2(-79f, y - 56f), new Vector2(12f, 12f), null, new Color(0.45f, 0.35f, 0.7f));
+            GameText.SetPlain(GameText.Create("L", skinPrev.transform, GameText.Style.Body, Order + 8), "<");
+            var skinNext = CreateButton("SkinNext", new Vector2(-45f, y - 56f), new Vector2(12f, 12f), null, new Color(0.45f, 0.35f, 0.7f));
+            GameText.SetPlain(GameText.Create("R", skinNext.transform, GameText.Style.Body, Order + 8), ">");
+            skinPrev.Clicked += () => BrowseSkin(-1);
+            skinNext.Clicked += () => BrowseSkin(1);
+            skinLabel = CreateText("Skin", new Vector2(-62f, y - 56f), GameText.Style.Body, TextAlignmentOptions.Center, 24f);
+            skinLabel.color = new Color(0.85f, 0.8f, 1f);
 
             launchButton = CreateButton("Launch", new Vector2(0f, -Top + 20f), new Vector2(140f, 22f), "launch.go", new Color(0.3f, 0.75f, 0.45f));
             launchButton.Clicked += Launch;
@@ -168,10 +179,26 @@ namespace BouncyUFO
         private static bool Owned(bool isJob, int i) => isJob ? JobTypes.IsOwned(i) : UfoTypes.IsOwned(i);
         private static UnlockRule Rule(bool isJob, int i) => isJob ? JobTypes.All[i].unlock : UfoTypes.All[i].unlock;
 
+        private void BrowseSkin(int delta)
+        {
+            int n = UfoTypes.SkinCount(ufo.index);
+            skinIndex = ((skinIndex + delta) % n + n) % n;
+            // 가진 UFO의 가진 색이면 바로 고른 것으로 저장
+            if (UfoTypes.IsOwned(ufo.index) && UfoTypes.IsSkinOwned(ufo.index, skinIndex))
+            {
+                UfoTypes.SelectSkin(ufo.index, skinIndex);
+                SaveSystem.Save();
+                Changed?.Invoke();
+            }
+            Sound.Play(Sfx.Click);
+            Refresh();
+        }
+
         private void Browse(Section s, bool isJob, int delta)
         {
             int n = Count(isJob);
             s.index = ((s.index + delta) % n + n) % n;
+            if (!isJob) skinIndex = UfoTypes.SelectedSkin(s.index);
             // 가진 것으로 넘기면 바로 고른 것으로 저장
             if (Owned(isJob, s.index))
             {
@@ -185,6 +212,16 @@ namespace BouncyUFO
 
         private void Unlock(Section s, bool isJob)
         {
+            // UFO는 가졌는데 보고 있는 색을 안 가졌으면: 스킨 사기
+            if (!isJob && Owned(false, s.index) && !UfoTypes.IsSkinOwned(s.index, skinIndex))
+            {
+                if (!UfoTypes.BuySkin(s.index, skinIndex)) { Sound.Play(Sfx.Hit, 0.7f); return; }
+                SaveSystem.Save();
+                Sound.Play(Sfx.LevelUp);
+                Changed?.Invoke();
+                Refresh();
+                return;
+            }
             if (Owned(isJob, s.index)) return;
             var rule = Rule(isJob, s.index);
             var save = SaveSystem.Data;
@@ -225,8 +262,11 @@ namespace BouncyUFO
             var u = UfoTypes.All[ufo.index];
             GameText.SetKey(ufo.name, u.nameKey);
             GameText.SetKey(ufo.desc, u.descKey);
-            UfoTypes.Apply(ufoIcon, ufo.index);
-            ufoIcon.color = Owned(false, ufo.index) ? u.tint : new Color(0.35f, 0.35f, 0.45f); // 없는 UFO는 어둡게
+            UfoTypes.Apply(ufoIcon, ufo.index, skinIndex);
+            bool skinOwned = UfoTypes.IsSkinOwned(ufo.index, skinIndex);
+            ufoIcon.color = !Owned(false, ufo.index) ? new Color(0.35f, 0.35f, 0.45f) // 없는 UFO는 어둡게
+                : skinOwned ? u.tint : new Color(0.65f, 0.65f, 0.72f);                 // 안 산 색은 살짝 어둡게
+            GameText.SetPlain(skinLabel, (skinIndex + 1) + "/" + UfoTypes.SkinCount(ufo.index));
             RefreshAction(ufo, false);
 
             bool ready = Owned(true, job.index) && Owned(false, ufo.index);
@@ -239,6 +279,15 @@ namespace BouncyUFO
             var save = SaveSystem.Data;
             bool owned = Owned(isJob, s.index);
             var rule = Rule(isJob, s.index);
+            if (!isJob && owned && !UfoTypes.IsSkinOwned(s.index, skinIndex))
+            {
+                // 스킨 사기
+                bool afford = save.gold >= UfoTypes.SkinPrice;
+                s.action.Interactable = afford;
+                s.action.SetColor(afford ? new Color(0.6f, 0.45f, 0.85f) : new Color(0.4f, 0.35f, 0.45f));
+                GameText.SetPlain(s.actionLabel, string.Format(Localization.Get("launch.skin_buy"), UfoTypes.SkinPrice));
+                return;
+            }
             if (owned)
             {
                 s.action.Interactable = false;
@@ -264,6 +313,7 @@ namespace BouncyUFO
         {
             job.index = JobTypes.SelectedIndex;
             ufo.index = UfoTypes.SelectedIndex;
+            skinIndex = UfoTypes.SelectedSkin(ufo.index);
             // 지난번 고른 라운드(잠겼으면 열린 마지막 라운드)
             var save = SaveSystem.Data;
             selectedRound = Mathf.Clamp(save.selectedRound, 0, Mathf.Min(save.roundsCleared, Stages.TotalRounds - 1));

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss2
   m_EditorClassIdentifier: BouncyUFO::BouncyUFO.MonsterDefinition
   kind: 2
+  special: 0
   nameKey: monster.boss2
   sprite: {fileID: 9170971855023864347, guid: 2031dc88fec73534eb3c7d291c63fe83, type: 3}
   colorVariants: []
@@ -26,11 +27,35 @@ MonoBehaviour:
   wobbleAmplitudePx: 0
   wobbleFrequency: 1
   chargeTriggerFraction: 0.3
+  chargeTriggerMax: 0
+  chargeDuration: 0
   chargeWindup: 0.45
   chargeSpeed: 0.55
-  patrolStartFraction: 0.22
+  patrolStartFraction: 0.4
   patrolSpeed: 0.18
   patrolDescendSpeed: 0.006
+  patrolStartMax: 0
+  shotInterval: 2.5
+  shotSpeed: 0.12
+  shotDamage: 5
+  explodeRadiusPx: 20
+  explodeDamage: 2
+  explodeShots: 3
+  legStepSeconds: 6
+  legThrowIntervals:
+  - 4
+  - 3
+  - 2
+  legMaxFraction: 0.25
+  tentacleHeight: {x: 0.3, y: 0.6}
+  lightDamagePerSecond: 2
+  lightKillSeconds: 2.5
+  ghostAlpha: 0.6
+  shieldOrbs: 0
+  shieldOrbitPx: 13
+  shieldOrbRadiusPx: 3
+  shieldOrbPeriod: 2
+  shieldOrbSprite: {fileID: 0}
   groupSize: 1
   groupSpreadPx: 24
   spawnWeight: 0

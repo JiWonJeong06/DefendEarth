@@ -15,17 +15,138 @@ MonoBehaviour:
   playAreaPixels: {x: 180, y: 320}
   pixelsPerUnit: 16
   ufoHeightFromBottomPx: 56
-  ufoHalfWidthPx: 14
-  dragSensitivity: 1
-  tapMaxDuration: 0.15
-  tapMaxMoveFraction: 0.02
-  dashDistanceFraction: 0.25
-  dashDuration: 0.1
-  dashCooldown: 0.5
-  dashHopPx: 6
+  ufoHalfWidthPx: 15
+  ufoVisualScale: 0.8
+  slingMinPullPx: 6
+  dashSpeedPx: 460
+  dashGravityPx: 750
+  aimMinElevationDeg: 12
+  dashBufferTime: 0.2
+  wallBounce: 0.6
+  squashOnCharge: 0.25
+  aimDots: 12
+  aimDotStep: 0.04
+  ufoBodyRadiusPx: 11
+  dashDamage: 1
+  knockSpeedPx: 380
+  knockDrag: 2.2
+  knockStopSpeedPx: 40
+  chainDamage: 1
+  chainMaxDepth: 2
+  chainKnockRatio: 0.6
+  moveSpeed: 0.55
+  moveAccelTime: 0.07
+  hopPeriod: 0.26
+  hopHeightPx: 3
+  squashOnMove: 0.18
+  muzzleHeightPx: 8
+  bulletSpeedPx: 300
+  bulletSizePx: {x: 4, y: 8}
+  bulletHitRadiusPx: 4
+  bulletPushPx: 5
+  spreadAngleDeg: 14
+  reloadBarWidthPx: 16
   squashStiffness: 260
   squashDamping: 12
-  squashOnMoveStartStop: 0.12
-  squashOnDashStart: 0.28
-  squashOnDashLand: 0.3
-  movingSpeedThreshold: 0.15
+  squashOnDash: 0.3
+  squashOnLand: 0.3
+  squashOnHit: 0.15
+  earthMaxHp: 100
+  earthRadiusPx: 150
+  earthVisiblePx: 44
+  earthSpinSeconds: 90
+  surviveSeconds: 240
+  shopInterval: 25
+  spawnIntervalStart: 2.2
+  spawnIntervalEnd: 1.1
+  surviveHpGrowth: 0.6
+  shopMinDiamonds: 5
+  waveDuration: 18
+  waveBreak: 2.5
+  groupsPerWaveBase: 5
+  groupsPerWaveStep: 1
+  hpGrowthPerWave: 0.1
+  speedGrowthPerWave: 0.03
+  earlyWaveSpeed:
+  - 0.75
+  - 0.88
+  speedMaxMultiplier: 1.6
+  spawnSideMarginPx: 14
+  rushEveryWaves: 3
+  rushDuration: 20
+  rushInterval: 0.8
+  rushWarning: 1.2
+  bossEveryWaves: 4
+  bossHpGrowth: 0.6
+  tutorialMonsterSpeed: 1
+  tutorialBodyScale: 1.3
+  tutorialDamageBonus: 0
+  tutorialShopDiamonds: 5
+  tutorialBossHpMultiplier: 0.3
+  bossWarning: 2
+  bossSummonInterval: 6
+  bossRewardBase: 50
+  bossRewardStep: 30
+  meteorIntervalRange: {x: 7, y: 12}
+  coinMagnetDelay: 0.25
+  coinMagnetSpeed: 1.6
+  accountXpPerKill: 1
+  accountXpPerWave: 5
+  accountXpPerMinute: 10
+  accountXpBase: 60
+  accountXpStep: 30
+  diamondMeteorIntervalRange: {x: 6, y: 9}
+  bossDiamonds: 5
+  shardChance: 0.45
+  waveDiamondsBase: 3
+  waveDiamondsStepEvery: 2
+  diamondMeteorBonusEvery: 3
+  bonusRainSeconds: 8
+  bonusGoldInterval: 0.45
+  bonusDiamondInterval: 1.4
+  shopShipDescendPx: 45
+  shopShipLeavePx: 80
+  shopRefreshBaseCost: 1
+  comboMax: 30
+  comboTierStarts: 000000000a000000140000001e000000
+  comboTierColors:
+  - {r: 0.2, g: 0.8, b: 1, a: 1}
+  - {r: 1, g: 0.85, b: 0.1, a: 1}
+  - {r: 1, g: 0.3, b: 0.7, a: 1}
+  - {r: 0.65, g: 0.4, b: 1, a: 1}
+  comboShockRadiusPx:
+  - 0
+  - 16
+  - 26
+  - 32
+  comboShockDamage:
+  - 0
+  - 1
+  - 2
+  - 3
+  comboShockAugmentRadiusPx: 4
+  comboShockAugmentDamage: 0.5
+  scoreBase: 10
+  scoreTierMultipliers:
+  - 1
+  - 1.5
+  - 2
+  - 2.5
+  scoreComboFactor: 1
+  scoreBossMultiplier: 10
+  scoreMeteor: -1
+  chainScoreBonusPerStep: 0.1
+  chainScoreBonusMax: 1
+  chainGoldFrom: 3
+  chainGoldMax: 5
+  gameOverDelay: 1.6
+  xpBase: 6
+  xpStep: 4
+  xpQuadratic: 0.3
+  cardInputDelay: 0.4
+  squashOnLevelUp: 0.45
+  monsterMinGapFraction: 0.08
+  monsterExtraGapPx: 2
+  monsterGapVerticalRange: 1.2
+  monsterSeparationSpeed: 0.35
+  spawnCheckBandFraction: 0.3

@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 718f516a841a13d49b1edb09838f61fb, type: 3}
   m_Name: Crit
   m_EditorClassIdentifier: BouncyUFO::BouncyUFO.CardDefinition
-  nameKey: card.crit.name
-  descKey: card.crit.desc
+  nameKey: card.smallreload.name
+  descKey: card.smallreload.desc
   icon: {fileID: 4875100798512714113, guid: 2128a033bebf95f49a7619a57c5c7e8c, type: 3}
   color: {r: 1, g: 0.4, b: 0.25, a: 1}
   effect: 6
   value: 0.15
   maxStacks: 3
-  weight: 0.7
-  price: 15
+  weight: 0.9
+  price: 5

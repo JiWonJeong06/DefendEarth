@@ -12,7 +12,7 @@ namespace BouncyUFO
     /// </summary>
     public sealed class SettingsPanel : ModalPanel
     {
-        private const float Height = 172f;
+        private const float Height = 216f; // 11/29: 게임 탭 줄이 늘어(버튼 위치 바꾸기·가이드선) 172 → 216
         private static readonly string[] TabKeys = { "ui.settings.tab.game", "ui.settings.tab.sound", "ui.settings.tab.account", "ui.settings.tab.info" };
         private static readonly string[] LanguageNames = { "한국어", "English", "日本語" };
         private static readonly Color On = new Color(0.35f, 0.75f, 0.45f);
@@ -25,7 +25,9 @@ namespace BouncyUFO
         private int currentTab;
 
         private readonly PixelButton[] languageButtons = new PixelButton[3];
-        private PixelButton aimButton;
+        private PixelButton glowButton;
+        private PixelButton swapButton;
+        private PixelButton guideButton;
         private PixelButton shakeButton;
         private PixelButton vibrationButton;
         private PixelButton soundButton;
@@ -94,18 +96,29 @@ namespace BouncyUFO
         private void BuildGameTab(Transform tab)
         {
             float y = Top - 56f;
-            aimButton = Toggle(tab, "ui.settings.aim", "Aim", y, () => { SaveSystem.Data.aimAssist = !SaveSystem.Data.aimAssist; });
-            y -= 22f;
+            // 11/29: 조준 보조(박치기 전용) 삭제, 화면 흔들림 옆에 「빛 효과 줄이기」(네온 빛, 광과민성 배려)
             shakeButton = Toggle(tab, "ui.settings.shake", "Shake", y, () => { SaveSystem.Data.screenShake = !SaveSystem.Data.screenShake; });
+            y -= 22f;
+            glowButton = Toggle(tab, "ui.settings.reduceglow", "ReduceGlow", y, () => { SaveSystem.Data.reduceGlow = !SaveSystem.Data.reduceGlow; });
             y -= 22f;
             vibrationButton = Toggle(tab, "ui.settings.vibration", "Vibration", y, () =>
             {
                 SaveSystem.Data.vibration = !SaveSystem.Data.vibration;
                 Haptics.Pulse(40, 0.7f); // 켰으면 바로 한 번 울려서 느낌을 보여 준다
             });
+            y -= 22f;
+            // 11/29: 조이스틱·발사 버튼 위치 바꾸기(다음 판부터)
+            swapButton = Toggle(tab, "ui.settings.swap", "Swap", y, () => { SaveSystem.Data.swapControls = !SaveSystem.Data.swapControls; });
+            y -= 22f;
+            // 11/29: UFO 가이드선(어디로·어디까지 닿는지) 켜기·끄기
+            guideButton = Toggle(tab, "ui.settings.guide", "Guide", y, () => { SaveSystem.Data.hideGuide = !SaveSystem.Data.hideGuide; });
             y -= 30f;
-            var tutorial = Button(tab, "Tutorial", new Vector2(0f, y), new Vector2(140f, 18f), "ui.settings.tutorial", Normal);
-            tutorial.Clicked += StartTutorial;
+            // 11/29: 튜토리얼 하기는 로비 설정에서만(게임 중 일시정지 설정에는 없음)
+            if (inLobby)
+            {
+                var tutorial = Button(tab, "Tutorial", new Vector2(0f, y), new Vector2(140f, 18f), "ui.settings.tutorial", Normal);
+                tutorial.Clicked += StartTutorial;
+            }
         }
 
         private void BuildSoundTab(Transform tab)
@@ -257,7 +270,9 @@ namespace BouncyUFO
             var d = SaveSystem.Data;
             int current = (int)Localization.Current;
             for (int i = 0; i < 3; i++) if (languageButtons[i] != null) languageButtons[i].SetColor(i == current ? On : Normal);
-            SetToggle(aimButton, d.aimAssist);
+            SetToggle(glowButton, d.reduceGlow);
+            SetToggle(swapButton, d.swapControls);
+            SetToggle(guideButton, !d.hideGuide);
             SetToggle(shakeButton, d.screenShake);
             SetToggle(vibrationButton, d.vibration);
             SetToggle(soundButton, d.sound);
@@ -272,7 +287,7 @@ namespace BouncyUFO
     }
 
     /// <summary>
-    /// 크레딧·라이선스. 갈무리 폰트(OFL 1.1)는 저작권 문구와 라이선스 원문을 함께 배포해야 해서 여기서 보여 준다.
+    /// 크레딧·라이선스. 글꼴(주아·M PLUS Rounded 1c·갈무리, 모두 OFL 1.1)은 저작권 문구와 라이선스 원문을 함께 배포해야 해서 여기서 보여 준다.
     /// </summary>
     public sealed class CreditsPanel : ModalPanel
     {
@@ -322,8 +337,14 @@ namespace BouncyUFO
         {
             if (showingLicense)
             {
-                var license = GameAssets.Instance.fontLicense;
-                GameText.SetPlain(body, license != null ? license.text.Replace("\r", "") : "SIL Open Font License 1.1");
+                // 주아 → M PLUS Rounded 1c → 갈무리 순서로 라이선스 원문을 이어 붙인다(모두 OFL 1.1)
+                var a = GameAssets.Instance;
+                var sb = new System.Text.StringBuilder();
+                if (a.extraFontLicenses != null)
+                    foreach (var l in a.extraFontLicenses)
+                        if (l != null) sb.Append(l.text.Replace("\r", "")).Append("\n\n----------\n\n");
+                if (a.fontLicense != null) sb.Append(a.fontLicense.text.Replace("\r", ""));
+                GameText.SetPlain(body, sb.Length > 0 ? sb.ToString() : "SIL Open Font License 1.1");
                 GameText.SetKey(licenseButton.Label, "ui.credits.back");
             }
             else

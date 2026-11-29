@@ -52,8 +52,11 @@ namespace BouncyUFO
             KeepApart(Time.deltaTime);
         }
 
-        /// <summary>이번 웨이브에 나올 수 있는 일반 몬스터 중 하나를 비중대로 고른다.</summary>
-        public MonsterDefinition PickMonster(int wave)
+        /// <summary>
+        /// 이번 웨이브에 나올 수 있는 일반 몬스터 중 하나를 비중대로 고른다.
+        /// 밤(night)에는 고고(유령형)만, 밤이 아니면 고고는 빼고(11/29 사용자 결정).
+        /// </summary>
+        public MonsterDefinition PickMonster(int wave, bool night = false)
         {
             var all = GameAssets.Instance.monsters;
             if (all == null) return null;
@@ -63,6 +66,7 @@ namespace BouncyUFO
             {
                 if (d == null || d.sprite == null || d.kind != MonsterDefinition.Kind.Monster) continue;
                 if (wave < d.unlockWave || d.spawnWeight <= 0f) continue;
+                if ((d.special == MonsterDefinition.Special.Ghost) != night) continue;
                 candidates.Add(d);
                 total += d.spawnWeight;
             }
@@ -86,6 +90,7 @@ namespace BouncyUFO
         public bool TrySpawnGroup(MonsterDefinition def, float hpMul = 1f, float speedMul = 1f)
         {
             if (def == null || pool == null) return false;
+            if (def.special == MonsterDefinition.Special.Tentacle) return TrySpawnOnWall(def, hpMul, speedMul);
             float radius = RadiusOf(def);
             float gap = Config.MonsterGap(radius, radius);
             float margin = Mathf.Max(Config.PixelsToUnits(Config.spawnSideMarginPx), radius);
@@ -120,6 +125,32 @@ namespace BouncyUFO
                 pool.Get().Spawn(def, new Vector2(x, y), phase, hpMul, speedMul);
             }
             return true;
+        }
+
+        /// <summary>
+        /// 레레: 왼쪽·오른쪽 벽 중 레레가 적은 쪽, 위에서 30~60% 높이에 붙여 내보낸다. 같은 벽의 레레와 겹치면 다시 시도.
+        /// </summary>
+        private bool TrySpawnOnWall(MonsterDefinition def, float hpMul, float speedMul)
+        {
+            float radius = RadiusOf(def);
+            int left = 0, right = 0;
+            foreach (var m in MonsterRegistry.Active)
+                if (m.IsAlive && m.Special == MonsterDefinition.Special.Tentacle) { if (m.transform.position.x < 0f) left++; else right++; }
+            int side = left == right ? (Random.value < 0.5f ? -1 : 1) : left < right ? -1 : 1;
+            float x = side < 0 ? PlayArea.Left + radius : PlayArea.Right - radius;
+            for (int i = 0; i < PlacementTries; i++)
+            {
+                // 어느 UFO로든 맞힐 수 있는 높이 아래로(11/29 규칙)
+                float k = Mathf.Max(Random.Range(def.tentacleHeight.x, def.tentacleHeight.y), UfoTypes.MinHoverFromTop(def.hitRadiusPx * def.scale));
+                float y = PlayArea.Top - k * PlayArea.Size.y;
+                bool clear = true;
+                foreach (var m in MonsterRegistry.Active)
+                    if (m.IsAlive && Mathf.Abs(m.transform.position.x - x) < radius * 2f && Mathf.Abs(m.transform.position.y - y) < Config.PixelsToUnits(24f)) { clear = false; break; }
+                if (!clear) continue;
+                pool.Get().Spawn(def, new Vector2(x, y), 0f, hpMul, speedMul);
+                return true;
+            }
+            return false;
         }
 
         /// <summary>보스처럼 정해진 자리에 하나를 내보낸다(간격 검사 없음).</summary>

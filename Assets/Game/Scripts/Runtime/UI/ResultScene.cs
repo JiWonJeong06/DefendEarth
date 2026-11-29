@@ -55,20 +55,22 @@ namespace BouncyUFO
             score.transform.position = new Vector3(0f, U(70f), 0f);
 
             Row("Best", "ui.best", r.bestScore.ToString(), 48f, box, Color.white);
-            Row("Round", "launch.stage", Stages.Label(r.round), 36f, box, Color.white);
+            Row("Round", "launch.stage", Stages.Label(r.round), 37f, box, Color.white);
             int sec = Mathf.FloorToInt(r.seconds);
-            Row("Time", "ui.time", $"{sec / 60}:{sec % 60:00}", 24f, box, Color.white);
+            Row("Time", "ui.time", $"{sec / 60}:{sec % 60:00}", 26f, box, Color.white);
+            // 이번 판 최고 콤보(11/29, 08 문서). 지금까지 최고를 넘었으면 노랑
+            Row("Combo", "ui.result.combo", r.maxCombo.ToString(), 15f, box, r.newBestCombo && r.maxCombo > 0 ? new Color(1f, 0.92f, 0.45f) : Combo.ColorOf(Combo.TierOf(r.maxCombo)));
 
             var gold = new Color(1f, 0.86f, 0.4f);
-            Row("Meteor", "ui.gold.meteor", "+" + r.meteorGold, 13f, box, gold);
-            Row("Stage", "ui.gold.stage", "+" + r.stageGold, 2f, box, gold);
-            Row("Clear", "result.clear_gold", "+" + r.clearGold, -9f, box, gold);
+            Row("Meteor", "ui.gold.meteor", "+" + r.meteorGold, 4f, box, gold);
+            Row("Stage", "ui.gold.stage", "+" + r.stageGold, -7f, box, gold);
+            Row("Clear", "result.clear_gold", "+" + r.clearGold, -18f, box, gold);
             var sep = a.CreateSprite("Sep", a.pixelSprite, Order + 3, transform);
             sep.transform.localScale = new Vector3(U(box) / px, U(1f) / px, 1f);
-            sep.transform.position = new Vector3(0f, U(-15f), 0f);
+            sep.transform.position = new Vector3(0f, U(-24f), 0f);
             sep.color = new Color(1f, 0.86f, 0.4f, 0.5f);
-            Row("Total", "ui.gold.total", (r.totalGold + r.clearGold).ToString(), -22f, box, gold);
-            Row("Wallet", "ui.gold.wallet", r.walletGold.ToString(), -34f, box, new Color(0.8f, 0.8f, 0.85f));
+            Row("Total", "ui.gold.total", (r.totalGold + r.clearGold).ToString(), -30f, box, gold);
+            Row("Wallet", "ui.gold.wallet", r.walletGold.ToString(), -41f, box, new Color(0.8f, 0.8f, 0.85f));
 
             // 플레이 경험치 → 계정 레벨
             PilotView.Create(transform, new Vector3(U(-58f), U(-62f), 0f), 1, Order + 3);

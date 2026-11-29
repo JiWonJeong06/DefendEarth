@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 718f516a841a13d49b1edb09838f61fb, type: 3}
   m_Name: DashRange
   m_EditorClassIdentifier: BouncyUFO::BouncyUFO.CardDefinition
-  nameKey: card.range.name
-  descKey: card.range.desc
+  nameKey: card.firerate.name
+  descKey: card.firerate.desc
   icon: {fileID: -7499245969074597361, guid: 2128a033bebf95f49a7619a57c5c7e8c, type: 3}
   color: {r: 1, g: 0.85, b: 0.3, a: 1}
   effect: 1
-  value: 0.2
+  value: 0.15
   maxStacks: 5
   weight: 1
   price: 3

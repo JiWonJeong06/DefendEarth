@@ -59,7 +59,7 @@ namespace BouncyUFO
         public static void StartGame()
         {
             LoadingTarget = Game;
-            IsTutorial = !SaveSystem.Data.tutorialDone;
+            IsTutorial = false; // 11/29: 튜토리얼은 처음 켤 때(타이틀) 또는 로비 설정의 "튜토리얼 하기"로만
             Go(Loading);
         }
 

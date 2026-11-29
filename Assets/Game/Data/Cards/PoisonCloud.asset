@@ -19,5 +19,5 @@ MonoBehaviour:
   effect: 22
   value: 1
   maxStacks: 2
-  weight: 0.35
+  weight: 0
   price: 18

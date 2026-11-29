@@ -15,6 +15,10 @@ namespace BouncyUFO
         public int clearGold;
         /// <summary>이 라운드 순위표 등수(1부터, 못 들면 0).</summary>
         public int rank;
+        /// <summary>이번 판 최고 콤보(11/29).</summary>
+        public int maxCombo;
+        /// <summary>지금까지 최고 콤보를 넘었는지.</summary>
+        public bool newBestCombo;
         public int score;
         public int bestScore;
         public bool newBest;

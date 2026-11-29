@@ -40,11 +40,13 @@ namespace BouncyUFO
         {
             Instance = this;
             Time.timeScale = 1f;
+            Combo.Reset(); // 라운드마다 콤보는 0부터
         }
 
         private void Start()
         {
             StarField.Create(transform, 40); // 반짝이는 별 배경
+            ComboHud.Ensure(); // 점수 아래 콤보 숫자, COMBO UP!·BREAK
         }
 
         private void OnDestroy()
@@ -89,10 +91,10 @@ namespace BouncyUFO
 
         private void OnEarthDied() => End(false, PlayArea.Config.gameOverDelay);
 
-        /// <summary>일시정지의 '나가기': 지금까지 기록을 그대로 인정하고 결과로. 튜토리얼이면 로비로(다음에 다시 나옴).</summary>
+        /// <summary>일시정지의 '나가기': 지금까지 기록을 그대로 인정하고 결과로. 튜토리얼이면 건너뛰기와 같게(끝낸 것으로 치고 로비, 11/29).</summary>
         public void Quit()
         {
-            if (SceneFlow.IsTutorial) { FinishTutorial(false); return; }
+            if (SceneFlow.IsTutorial) { FinishTutorial(true); return; }
             End(true, 0f);
         }
 
@@ -173,7 +175,10 @@ namespace BouncyUFO
                 levelBefore = before.level,
                 cleared = cleared,
                 round = SceneFlow.Round,
+                maxCombo = Combo.Best,
             };
+            r.newBestCombo = Combo.Best > save.bestCombo;
+            if (r.newBestCombo) save.bestCombo = Combo.Best;
             // 깨기 보상: 처음 깨면 크게(다음 라운드가 열림), 다시 깨면 조금
             int round = Mathf.Clamp(SceneFlow.Round, 0, Stages.TotalRounds - 1);
             if (cleared)

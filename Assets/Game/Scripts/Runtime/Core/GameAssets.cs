@@ -17,6 +17,16 @@ namespace BouncyUFO
         public Material spriteMaterial;
         [Tooltip("맞으면 하얗게 번쩍이는 재질(몬스터용)")]
         public Material flashMaterial;
+        /// <summary>네온 빛(더하기 셰이더 SpriteGlow, 11/29).</summary>
+        public Material glowMaterial;
+        /// <summary>네온 외곽선(셰이더 SpriteNeon, 11/29): UFO 그림 + 바깥 빛을 한 번에.</summary>
+        public Material neonMaterial;
+        /// <summary>몬스터 투사체(빨간 동그라미, 11/29).</summary>
+        public Sprite monsterShotSprite;
+        /// <summary>총알·폭탄 그림(11/29, Projectiles_16x16 시트: c0 총알(흰색, 코드가 콤보 색을 입힘) · c1 굵은 총알 · c2 폭탄 · c3 몬스터 투사체(예비)).</summary>
+        public Sprite bulletSprite;
+        public Sprite bulletThickSprite;
+        public Sprite bombSprite;
         [Tooltip("일반 몬스터들")]
         public MonsterDefinition[] monsters;
         public MonsterDefinition boss;
@@ -34,6 +44,8 @@ namespace BouncyUFO
         [Tooltip("로비 오른쪽 위 아이콘(순위표·설정·마을 꾸미기)")]
         public Sprite iconRanking;
         public Sprite iconSettings;
+        /// <summary>도감 아이콘(책, Icons 시트 r0 c3, 11/29).</summary>
+        public Sprite iconDex;
         public Sprite iconDecorate;
         [Header("달 기지 마을 (임시 그림)")]
         public Sprite buildingPad;
@@ -58,11 +70,18 @@ namespace BouncyUFO
         public Font bodyFont;
         [Tooltip("TextMeshPro/Mobile/Bitmap 셰이더 (빌드에 꼭 들어가게 여기서 참조)")]
         public Shader textShader;
+        /// <summary>11/29 사용자 결정: 화면 글자 전부 둥근 글꼴. 한글·영어 = 배민 주아체(OFL), 일본어 = M PLUS Rounded 1c Bold(OFL).
+        /// 주아에 없는 드문 한글은 갈무리(titleFont)로 채운다.</summary>
+        public Font uiFont;
+        public Font uiFontJapanese;
 
         [Header("타이틀·로비용 (임시 그림)")]
         public Sprite ufoSprite;
         [Tooltip("UFO 종류별 그림(임시: 빨강·초록·파랑 UFO). UfoType.sprite 번호")]
         public Sprite[] ufoSprites = new Sprite[0];
+        /// <summary>UFO 스킨 그림(11/29, PlayerUfo_48x48 시트): [줄 × UfoSkinStride + 칸]. 줄 = UFO 종류, 칸 = 색(0 = 기본).</summary>
+        public Sprite[] ufoSkins = new Sprite[0];
+        public const int UfoSkinStride = 7;
         public Sprite earthSprite;
         public Sprite starSprite;
 
@@ -96,6 +115,8 @@ namespace BouncyUFO
         [Header("크레딧")]
         [Tooltip("갈무리 폰트 라이선스 원문 (OFL은 폰트와 함께 라이선스를 배포해야 한다)")]
         public TextAsset fontLicense;
+        /// <summary>둥근 글꼴 라이선스 원문(주아·M PLUS Rounded 1c, OFL 1.1, 11/29). 크레딧의 라이선스 보기에 함께 나온다.</summary>
+        public TextAsset[] extraFontLicenses = new TextAsset[0];
 
         private void Awake()
         {

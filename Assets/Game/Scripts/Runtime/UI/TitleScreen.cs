@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BouncyUFO
 {
     /// <summary>
-    /// 타이틀: 짧은 로고 연출(별 배경, UFO가 통통 튀어 들어오고 게임 제목) → "화면을 터치하세요".
+    /// 타이틀: (11/29) 먼저 광과민성 발작 경고(HealthWarning)를 보여 주고, 넘기면 짧은 로고 연출(별 배경, UFO가 통통 튀어 들어오고 게임 제목) → "화면을 터치하세요".
     /// 연출 중에 탭하면 바로 끝 장면으로, 그다음 탭하면 로비로. (아트가 나오면 그림만 바꾼다)
     /// </summary>
     public sealed class TitleScreen : MonoBehaviour
@@ -24,6 +24,8 @@ namespace BouncyUFO
         private ConfirmPanel quitConfirm;
         private NicknamePanel nicknamePanel;
         private bool leaving;
+        private HealthWarning warning;
+        private int warningClosedFrame = -1;
 
         private GameConfig Config => PlayArea.Config;
         private float U(float px) => Config.PixelsToUnits(px);
@@ -39,7 +41,7 @@ namespace BouncyUFO
             ufoRoot.SetParent(transform, false);
             var ufoSprite = a.CreateSprite("Visual", a.ufoSprite, SortOrder.Ufo, ufoRoot);
             UfoTypes.Apply(ufoSprite, UfoTypes.SelectedIndex);
-            ufoSprite.transform.localScale = Vector3.one * 2f;
+            ufoSprite.transform.localScale = Vector3.one * 2f; // 48칸 그림 × 2 = 약 76픽셀 너비
             ufoSquash = ufoSprite.gameObject.AddComponent<SquashStretch>();
             ufo = ufoRoot;
 
@@ -69,7 +71,17 @@ namespace BouncyUFO
             if (input != null) input.Released += OnReleased;
             startedAt = Time.time;
             Apply(0f);
+            // 게임을 켤 때마다 광과민성 경고 먼저. 넘기면 그때부터 로고 연출 시작
+            warning = HealthWarning.Show(transform, () =>
+            {
+                warning = null;
+                warningClosedFrame = Time.frameCount;
+                startedAt = Time.time;
+                lastHop = -1;
+            });
         }
+
+        private bool WarningShowing => warning != null || Time.frameCount == warningClosedFrame; // 경고를 넘긴 그 탭은 연출 건너뛰기로 치지 않는다
 
         private void OnDestroy()
         {
@@ -78,7 +90,7 @@ namespace BouncyUFO
 
         private void OnReleased(Vector2 pos, float held)
         {
-            if (leaving) return;
+            if (leaving || WarningShowing) return;
             if (quitConfirm != null && quitConfirm.IsOpen) return; // 확인 창의 버튼이 처리
             if (nicknamePanel != null && nicknamePanel.IsOpen) return; // 닉네임 창의 버튼이 처리
             if (!skipped && Time.time - startedAt < TitleEnd)
@@ -87,7 +99,14 @@ namespace BouncyUFO
                 return;
             }
             Sound.Play(Sfx.Start);
-            // 처음 켰으면 닉네임부터 정한다(취소 없음)
+            // 11/29 사용자 결정: 처음 켰으면(또는 데이터 초기화 뒤) 타이틀 → 바로 튜토리얼 → (끝나거나 건너뛰면) 닉네임 → 로비
+            if (!SaveSystem.Data.tutorialDone)
+            {
+                leaving = true;
+                SceneFlow.StartTutorial();
+                return;
+            }
+            // 튜토리얼은 했는데 닉네임이 없으면(예: 튜토리얼 직후 앱을 껐음) 여기서 정한다(취소 없음)
             if (!Nickname.IsSet) { nicknamePanel.Ask(false, _ => GoLobby()); return; }
             GoLobby();
         }
@@ -101,6 +120,7 @@ namespace BouncyUFO
 
         private void Update()
         {
+            if (warning != null) return; // 경고 화면 동안은 연출·뒤로 버튼 멈춤
             float t = skipped ? TitleEnd + (Time.time - startedAt) : Time.time - startedAt;
             Apply(t);
 

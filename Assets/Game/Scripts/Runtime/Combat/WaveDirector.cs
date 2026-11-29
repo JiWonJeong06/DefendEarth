@@ -76,6 +76,7 @@ namespace BouncyUFO
         private Phase phase;
         private float phaseTimer;
         private float surviveLeft;
+        private float nightAt = -1f; // 밤 이벤트가 시작될 버티기 경과 시간(초). -1이면 없음
         private float surviveElapsed;
         private float spawnTimer;
         private float shopTimer;
@@ -189,6 +190,8 @@ namespace BouncyUFO
                     spawnTimer = 0.5f;
                     shopTimer = Config.shopInterval;
                     rushWarned = false;
+                    // 밤 이벤트(11/29): 4스테이지 버티기마다 1번, 1분~2분 30초 사이 아무 때나
+                    nightAt = Stage >= 3 && !Scripted ? UnityEngine.Random.Range(60f, 150f) : -1f;
                     WaveStarted?.Invoke(Wave);
                     break;
                 default:
@@ -228,13 +231,19 @@ namespace BouncyUFO
                 if (warning != null) warning.Show(WarningFlash.Kind.Rush, Config.rushWarning);
             }
 
+            if (nightAt >= 0f && surviveElapsed >= nightAt)
+            {
+                nightAt = -1f;
+                if (NightEvent.Current != null) NightEvent.Current.Begin();
+            }
+
             spawnTimer -= dt;
             if (spawnTimer <= 0f)
             {
-                float hp = Stages.MonsterHp(RoundIndex) * (1f + Config.surviveHpGrowth * t + 0.15f * (Wave - 1));
+                float hp = Stages.MonsterHp(RoundIndex); // 11/29: 버티기 중 체력 증가 없음(기본 체력 그대로)
                 float speed = Stages.MonsterSpeed(RoundIndex);
                 int tier = Stages.MonsterTier(RoundIndex) + (t > 0.5f ? 1 : 0);
-                if (spawner.TrySpawnGroup(spawner.PickMonster(tier), hp, speed))
+                if (spawner.TrySpawnGroup(spawner.PickMonster(tier, NightEvent.IsNight), hp, speed)) // 밤에는 고고만
                 {
                     float interval = Mathf.Lerp(Config.spawnIntervalStart, Config.spawnIntervalEnd, t) * (1f - 0.08f * Stage);
                     if (rush) interval = Config.rushInterval;
@@ -308,7 +317,8 @@ namespace BouncyUFO
             var def = BossDef(final);
             if (def == null) { NextSegment(); return; }
             int count = final ? 1 : Stages.BossCount(RoundIndex);
-            float hp = Stages.BossHp(RoundIndex) * (final ? Stages.FinalBossHp : 1f) * (1f + Config.bossHpGrowth * 0.5f * BossRound);
+            // 11/29: 보스 체력 = 맞혀야 하는 수(15~20방, Stages.BossHits). 데이터의 maxHp에 곱할 배율로 바꿔 넘긴다
+            float hp = Stages.BossHits(RoundIndex, final) / (float)Mathf.Max(1, def.maxHp);
             bosses.Clear();
             BossRound++;
             float radius = Config.PixelsToUnits(def.hitRadiusPx) * def.scale;
@@ -358,8 +368,8 @@ namespace BouncyUFO
             foreach (var b in bosses)
             {
                 if (b == null) continue;
-                max += b.MaxHp;
-                if (b.IsAlive && b.IsBoss) hp += Mathf.Max(0, b.Hp);
+                max += Mathf.CeilToInt(b.MaxHp);
+                if (b.IsAlive && b.IsBoss) hp += Mathf.CeilToInt(Mathf.Max(0f, b.Hp));
             }
             BossHpTotal = hp;
             BossMaxHpTotal = max;
@@ -400,17 +410,12 @@ namespace BouncyUFO
         private void OnMonsterKilled(Monster m)
         {
             var stats = GameSession.Instance != null ? GameSession.Instance.Stats : null;
-            // 연쇄 보너스: 한 번 날아가는 동안 맞힌 수(HitFeedback.Combo)가 많을수록 점수 +, 3연쇄부터 골드 동전
-            int combo = HitFeedback.Combo;
-            float mult = 1f + Mathf.Min(Config.chainScoreBonusMax, Config.chainScoreBonusPerStep * Mathf.Max(0, combo - 1));
-            int score = Mathf.RoundToInt(m.Definition.score * mult);
+            // 점수는 콤보로 정한다(09 문서 4절, 확정 아님 → 식은 ScoreRules 한곳). 콤보는 Monster가 이미 +1 했다
             if (stats != null)
             {
-                if (m.Kind == MonsterDefinition.Kind.Meteor) stats.AddScore(score); // 운석 파괴도 점수
-                else stats.AddKill(m.IsBoss, score);
+                if (m.Kind == MonsterDefinition.Kind.Meteor) { int s = ScoreRules.Meteor(); if (s > 0) stats.AddScore(s); }
+                else stats.AddKill(m.IsBoss, ScoreRules.Kill(m.IsBoss));
             }
-            if (combo >= Config.chainGoldFrom && gold != null && m.Kind != MonsterDefinition.Kind.Meteor)
-                gold.Burst(m.transform.position, Mathf.Min(Config.chainGoldMax, combo - Config.chainGoldFrom + 1), GoldDrops.Source.Stage);
 
             if (m.IsBoss && splitChildren.Remove(m))
             {

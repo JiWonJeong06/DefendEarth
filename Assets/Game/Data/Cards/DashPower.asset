@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 718f516a841a13d49b1edb09838f61fb, type: 3}
   m_Name: DashPower
   m_EditorClassIdentifier: BouncyUFO::BouncyUFO.CardDefinition
-  nameKey: card.dash.name
-  descKey: card.dash.desc
+  nameKey: card.bspeed.name
+  descKey: card.bspeed.desc
   icon: {fileID: 2017551038916571605, guid: 2128a033bebf95f49a7619a57c5c7e8c, type: 3}
   color: {r: 1, g: 0.45, b: 0.4, a: 1}
   effect: 0
-  value: 2
+  value: 0.2
   maxStacks: 5
   weight: 1
   price: 6
