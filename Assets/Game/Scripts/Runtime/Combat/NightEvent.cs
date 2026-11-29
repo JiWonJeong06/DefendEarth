@@ -40,8 +40,6 @@ namespace BouncyUFO
         private float timeLeft;
         private SpriteRenderer dark;
         private SpriteRenderer lightCone;
-        private TextMeshPro banner;
-        private TextMeshPro bannerShadow;
         private static Sprite coneSprite;
 
         private GameConfig Config => PlayArea.Config;
@@ -66,19 +64,6 @@ namespace BouncyUFO
             lightCone = a.CreateSprite("UfoLight", ConeSprite(), SortOrder.Ufo - 8, transform, a.glowMaterial);
             lightCone.gameObject.SetActive(false);
 
-            float one = U(1f);
-            var root = new GameObject("NightBanner").transform;
-            root.SetParent(transform, false);
-            root.position = new Vector3(0f, U(40f), 0f);
-            root.localScale = Vector3.one * 2f;
-            bannerShadow = GameText.Create("Shadow", root, GameText.Style.Title, SortOrder.Hud + 7);
-            bannerShadow.color = new Color(0f, 0f, 0.05f, 0.85f);
-            bannerShadow.transform.localPosition = new Vector3(one * 0.5f, -one * 0.5f, 0f);
-            banner = GameText.Create("Text", root, GameText.Style.Title, SortOrder.Hud + 8);
-            banner.color = new Color(0.75f, 0.8f, 1f);
-            GameText.SetKey(banner, "night.start");
-            GameText.SetKey(bannerShadow, "night.start");
-            root.gameObject.SetActive(false);
         }
 
         /// <summary>밤 시작(경고 2초 + 밤 30초).</summary>
@@ -86,7 +71,8 @@ namespace BouncyUFO
         {
             if (timeLeft > 0f) return;
             timeLeft = WarningSeconds + NightSeconds;
-            banner.transform.parent.gameObject.SetActive(true);
+            // 경고 글자: HUD 가운데 글자(Game_HUD Banner)로 2초(서서히 사라짐, 깜빡임 없음)
+            if (GameHud.Current != null) GameHud.Current.ShowMessage(Localization.Get("night.start"), new Color(0.75f, 0.8f, 1f), WarningSeconds);
             Sound.Play(Sfx.Warning, 0.7f, 0.8f);
         }
 
@@ -119,16 +105,6 @@ namespace BouncyUFO
             if (timeLeft <= 0f) { HideAll(); return; }
             float elapsed = WarningSeconds + NightSeconds - timeLeft;
 
-            // 경고 글자: 처음 2초(서서히 사라짐, 깜빡임 없음)
-            var bannerRoot = banner.transform.parent.gameObject;
-            if (elapsed < WarningSeconds)
-            {
-                float a = elapsed > WarningSeconds - 0.5f ? (WarningSeconds - elapsed) / 0.5f : 1f;
-                banner.alpha = a;
-                bannerShadow.alpha = 0.85f * a;
-            }
-            else if (bannerRoot.activeSelf) bannerRoot.SetActive(false);
-
             // 어둠: 경고 동안 서서히 어두워지고 끝 1초 동안 밝아짐
             // 끝 1초는 밝아지는데, 고고가 남아 있으면 밝아지지 않고 그대로(남은 고고를 잡을 때까지 이어짐)
             float k = Mathf.Clamp01(elapsed / FadeSeconds) * (AnyGhostAlive() ? 1f : Mathf.Clamp01(timeLeft / FadeSeconds));
@@ -151,7 +127,6 @@ namespace BouncyUFO
             {
                 dark.gameObject.SetActive(false);
                 lightCone.gameObject.SetActive(false);
-                bannerRoot.SetActive(false);
             }
         }
 
@@ -176,7 +151,6 @@ namespace BouncyUFO
         {
             dark.gameObject.SetActive(false);
             lightCone.gameObject.SetActive(false);
-            banner.transform.parent.gameObject.SetActive(false);
         }
 
         private Vector2 ApexOf(UfoController ufo) => (Vector2)ufo.transform.position + new Vector2(0f, U(Config.muzzleHeightPx));

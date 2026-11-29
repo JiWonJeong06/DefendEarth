@@ -14,7 +14,7 @@ namespace BouncyUFO.EditorTools
     /// 프리팹 UI 공사 3-1단계(11/29): 로비 화면(Lobby_UI)과 창 5개(확인·닉네임·프로필·꾸미기·순위표)를 "처음 한 번" 만들고 장면에 놓는다.
     /// 메뉴 [Bouncy UFO > UI 공사 > 3-1. 로비·공용 창 만들기].
     /// - 프리팹은 없을 때만 만든다. 장면에는 없는 것만 넣는다(창은 꺼진 채로 Canvas 바로 아래, 켜서 보며 고치면 된다).
-    /// - Title 장면: 확인·닉네임 창. Lobby 장면: 로비 화면 + 창 5개. 두 장면의 Canvas에 UILegacyGuard(옛 창이 위면 Canvas 버튼 막기).
+    /// - Title 장면: 확인·닉네임 창. Lobby 장면: 로비 화면 + 창 5개.
     /// </summary>
     public static class UIPanelsBuilder
     {
@@ -77,11 +77,6 @@ namespace BouncyUFO.EditorTools
             BuildPrefabs();
             bool changed = false;
 
-            if (canvas.GetComponent<UILegacyGuard>() == null)
-            {
-                canvas.AddComponent<UILegacyGuard>(); // CanvasGroup도 같이 붙음
-                changed = true;
-            }
 
             if (sceneName == SceneFlow.Lobby)
             {

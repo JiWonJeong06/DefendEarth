@@ -27,7 +27,7 @@ namespace BouncyUFO
         private bool opening;
         private int layerId;
 
-        /// <summary>이 층(UiLayer)이 Canvas 창의 것인지. 아니면 옛 코드 창이 맨 위(UILegacyGuard가 씀).</summary>
+        /// <summary>이 층(UiLayer)이 Canvas 창의 것인지.</summary>
         public static bool IsPanelLayer(int id) => PanelLayers.Contains(id);
 
         /// <summary>마지막으로 창이 닫힌 프레임. 창 버튼을 뗀 그 터치를 화면 터치로 또 치지 않게 할 때 쓴다.</summary>
@@ -66,7 +66,7 @@ namespace BouncyUFO
             gameObject.SetActive(true);
             opening = false;
             transform.SetAsLastSibling();
-            // 옛 코드 버튼(PixelButton)·로비 UFO 누르기가 뒤에서 반응하지 않게 층을 하나 올린다
+            // 로비 UFO 누르기 등이 뒤에서 반응하지 않게 층을 하나 올린다
             layerId = UiLayer.Push();
             PanelLayers.Add(layerId);
             OpenStack.Remove(this);

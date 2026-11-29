@@ -7,7 +7,7 @@ namespace BouncyUFO.EditorTools
     /// <summary>
     /// 앱 아이콘(게임 프로필): 도트 지구 그림 `Assets/Art/Icon/AppIcon.png`(1024×1024, 64픽셀 그림을 16배로 키움)를
     /// 모든 플랫폼의 기본 아이콘으로 정한다. 도트가 흐려지지 않게 가져오기 설정도 맞춘다(Point, 압축 없음).
-    /// 메뉴 Bouncy UFO → Set App Icon, 그리고 Build All Scenes 때 같이 실행된다.
+    /// 메뉴 Bouncy UFO → Set App Icon, 그리고 데이터 새로고침 때 같이 실행된다.
     /// 스토어 등록용 512×512는 `docs/store/icon_512.png`.
     /// </summary>
     public static class AppIconSetup

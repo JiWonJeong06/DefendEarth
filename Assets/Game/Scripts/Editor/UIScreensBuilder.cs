@@ -117,11 +117,10 @@ namespace BouncyUFO.EditorTools
                 changed |= Link<ResultScene>(Ensure<ResultView>("Result_UI", safe, ref changed));
             else if (sceneName == SceneFlow.Game)
             {
-                // 4-1: 게임 HUD. 옛 창(일시정지·튜토리얼)이 위에 있으면 Canvas 버튼을 막는다
+                // 4-1: 게임 HUD
                 UIHudBuilder.BuildPrefabs();
                 Ensure<GameHud>("Game_HUD", safe, ref changed);
                 changed |= UIGameBuilder.InstallInGame(canvas); // 4-2: 일시정지·상점·튜토리얼·설정 등
-                if (canvas.GetComponent<UILegacyGuard>() == null) { canvas.AddComponent<UILegacyGuard>(); changed = true; }
             }
 
             if (changed) EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());

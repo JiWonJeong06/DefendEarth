@@ -54,6 +54,14 @@ namespace BouncyUFO
         private WaveDirector waves;
         private Earth earth;
         private float bannerTimer;
+        private float bannerDuration = BannerSeconds;
+        private Color bannerColor;
+        private bool bannerColorSaved;
+
+        /// <summary>지금 게임 장면의 HUD(밤 경고 같은 가운데 글자를 다른 곳에서 띄울 때).</summary>
+        public static GameHud Current { get; private set; }
+
+        private void Awake() => Current = this;
         private float comboPopAt = -10f, comboBannerAt = -10f, coinPopAt = -10f, gemPopAt = -10f;
         private Color comboBannerColor;
         private int shownSeconds = -2;
@@ -124,6 +132,7 @@ namespace BouncyUFO
                 waves.BossEnded -= OnBossEnded;
             }
             if (earth != null) earth.HpChanged -= OnHp;
+            if (Current == this) Current = null;
             Combo.Changed -= OnComboChanged;
             Combo.TierUp -= OnTierUp;
             Combo.Broken -= OnBroken;
@@ -156,12 +165,18 @@ namespace BouncyUFO
 
         // ---------------- 가운데 글자 ----------------
 
-        private void ShowBanner(string text)
+        private void ShowBanner(string text) => ShowMessage(text, null, BannerSeconds);
+
+        /// <summary>가운데 큰 글자를 seconds초 띄운다(끝 0.4초 동안 서서히 사라짐, 깜빡임 없음). color가 없으면 프리팹 색.</summary>
+        public void ShowMessage(string text, Color? color, float seconds)
         {
             if (banner == null || bannerRoot == null) return;
-            banner.text = text;
+            if (!bannerColorSaved) { bannerColor = banner.color; bannerColorSaved = true; }
+            banner.color = color ?? bannerColor;
+            SetAll(bannerRoot, text);
             bannerRoot.gameObject.SetActive(true);
-            bannerTimer = BannerSeconds;
+            bannerDuration = Mathf.Max(0.5f, seconds);
+            bannerTimer = bannerDuration;
         }
 
         private void OnBonusStarted()
@@ -269,7 +284,7 @@ namespace BouncyUFO
                 if (bannerTimer <= 0f) bannerRoot.gameObject.SetActive(false);
                 else
                 {
-                    float t = BannerSeconds - bannerTimer;
+                    float t = bannerDuration - bannerTimer;
                     bannerRoot.localScale = Vector3.one * (t < 0.1f ? 1.5f : 1f);
                     foreach (var s in bannerRoot.GetComponentsInChildren<TMP_Text>()) s.alpha = Mathf.Clamp01(bannerTimer / 0.4f) * (s == banner ? 1f : 0.85f);
                 }

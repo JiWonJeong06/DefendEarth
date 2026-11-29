@@ -12,7 +12,7 @@ namespace BouncyUFO.EditorTools
 {
     /// <summary>
     /// 프리팹 UI 공사 4-1단계(11/29): 게임 화면 HUD(Game_HUD)를 "처음 한 번" 만들고 Game 장면에 놓는다.
-    /// 메뉴 [Bouncy UFO > UI 공사 > 4-1. 게임 HUD 만들기]. Build All Scenes도 Game 장면을 새로 만들 때마다 이 프리팹을 다시 넣는다(사용자 결정).
+    /// 메뉴 [Bouncy UFO > UI 공사 > 4-1. 게임 HUD 만들기]. 데이터 새로고침은 장면에 없을 때만 다시 넣는다.
     /// 그래서 HUD 모양은 프리팹 파일(Assets/Game/UI/Prefabs/Screens/Game_HUD)에서 고친다(장면에서만 고친 건 다시 만들 때 사라짐).
     /// 위치: UI 1080×1920 기준(도트 1칸 = 6), 옛 HUD의 픽셀 자리 × 6. 위 줄은 화면 위에, 아래 줄은 화면 아래에 붙는다.
     /// </summary>
@@ -43,7 +43,7 @@ namespace BouncyUFO.EditorTools
             EditorUtility.DisplayDialog("Bouncy UFO",
                 $"게임 HUD(Game_HUD)를 만들었어요. 새로 만든 프리팹: {made}개 (이미 있던 건 그대로 둠)\n\n" +
                 $"Game 장면을 열어 두었어요. HUD 모양은 {ScreenFolder}/Game_HUD 프리팹을 열어 고쳐 주세요.\n" +
-                "(Build All Scenes가 Game 장면을 새로 만들어도 프리팹에서 고친 건 그대로예요)", "확인");
+                "(Game 장면에 놓인 것도 손으로 고쳐도 돼요)", "확인");
         }
 
         public static int BuildPrefabs()

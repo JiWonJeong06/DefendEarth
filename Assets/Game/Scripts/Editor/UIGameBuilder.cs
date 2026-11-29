@@ -13,7 +13,7 @@ namespace BouncyUFO.EditorTools
     /// <summary>
     /// 프리팹 UI 공사 4-2단계(11/29): 게임 장면의 일시정지(Pause_UI)·상점(Shop_UI)·튜토리얼(Tutorial_UI)을 "처음 한 번" 만들고,
     /// Game 장면에 놓는다(+ 설정·크레딧·닉네임·확인 창). 메뉴 [Bouncy UFO > UI 공사 > 4-2. 일시정지·상점·튜토리얼 만들기].
-    /// Build All Scenes가 Game 장면을 새로 만들 때도 다시 넣는다 → 모양은 프리팹 파일에서 고친다.
+    /// 장면에 없을 때만 넣는다(데이터 새로고침도 없는 것만 채움).
     /// </summary>
     public static class UIGameBuilder
     {

@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace BouncyUFO.EditorTools
 {
     /// <summary>
-    /// 메뉴 [Bouncy UFO > Build All Scenes] 한 번으로 5개 씬(타이틀·로비·로딩·게임·결과)을 새로 만들고
+    /// 메뉴 [Bouncy UFO > 데이터 새로고침](11/29 6단계, 옛 Build All Scenes): 장면이 없으면 만들고, 있으면 데이터만 새로고침하며
     /// 빌드 목록에 순서대로 넣는다. 씬 파일을 손으로 고치지 않고 코드로 다시 만들 수 있게 해 두었다.
     /// </summary>
     public static class GameSceneBuilder
@@ -96,12 +96,12 @@ namespace BouncyUFO.EditorTools
 
         private static Material spriteMat;
 
-        [MenuItem("Bouncy UFO/Build All Scenes")]
+        [MenuItem("Bouncy UFO/데이터 새로고침")] // 11/29 6단계: 옛 Build All Scenes
         public static void BuildAll()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             if (!EditorUtility.DisplayDialog("Bouncy UFO",
-                    "씬을 만들까요?\n- 모든 씬(Title·Lobby·Loading·Game·Result): Canvas UI가 이미 있으면 손본 화면은 그대로 두고 데이터(그림·설정)만 새로고침합니다.", "만들기", "취소"))
+                    "데이터를 새로고침할까요?\n그림 시트·몬스터·증강·설정 데이터를 다시 연결해요. 장면과 프리팹(손본 것)은 그대로예요.\n(장면 파일이 없으면 그 장면만 새로 만들어요)", "새로고침", "취소"))
                 return;
 
             // 11/29 프리팹 UI 2단계: Canvas 화면이 들어간 장면은 사람이 손보는 장면이라 다시 만들지 않는다
@@ -114,7 +114,7 @@ namespace BouncyUFO.EditorTools
 
             EditorBuildSettings.scenes = SceneOrder.Select(n => new EditorBuildSettingsScene(SceneFolder + n + ".unity", true)).ToArray();
             EditorSceneManager.OpenScene(SceneFolder + SceneFlow.Title + ".unity");
-            Debug.Log("[Bouncy UFO] 5개 씬을 만들고 빌드 목록에 넣었습니다. Title 씬에서 Play 하세요.");
+            Debug.Log("[Bouncy UFO] 데이터를 새로고침했어요(장면 5개·빌드 목록). Title 씬에서 Play 하세요.");
         }
 
         /// <summary>
@@ -137,6 +137,9 @@ namespace BouncyUFO.EditorTools
                     var assets = Object.FindAnyObjectByType<GameAssets>(FindObjectsInactive.Include);
                     if (assets != null) { FillAssets(assets); EditorUtility.SetDirty(assets); }
                     UIScreensBuilder.InstallInOpenScene(name);
+                    // 지운 스크립트가 붙어 있던 자리(Missing Script) 정리(11/29 6단계: 옛 UILegacyGuard 등)
+                    foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+                        if (go.scene == scene) GameObjectUtility.RemoveMonoBehavioursWithMissingScript(go);
                     EditorSceneManager.MarkSceneDirty(scene);
                     EditorSceneManager.SaveScene(scene);
                     Debug.Log($"[Bouncy UFO] {name}: 손본 장면이라 데이터만 새로고침했어요.");
@@ -192,12 +195,8 @@ namespace BouncyUFO.EditorTools
             assets.cards = LoadOrCreateCards();
             RelinkArt(assets);
             assets.strings = AssetDatabase.LoadAssetAtPath<TextAsset>(StringsPath);
-            assets.titleFont = AssetDatabase.LoadAssetAtPath<Font>(FontPath + "Galmuri11.ttf");
-            assets.bodyFont = AssetDatabase.LoadAssetAtPath<Font>(FontPath + "Galmuri9.ttf");
-            assets.textShader = AssetDatabase.LoadAssetAtPath<Shader>(TextShaderPath);
-            assets.uiFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/Jua/Jua-Regular.ttf");
-            assets.uiFontJapanese = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/MPLUSRounded1c/MPLUSRounded1c-Bold.ttf");
-            if (assets.uiFont == null || assets.uiFontJapanese == null) Debug.LogWarning("[Bouncy UFO] 둥근 글꼴을 찾지 못했습니다: Assets/Art/Fonts/Jua, MPLUSRounded1c");
+            assets.textFont = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(UIKitBuilder.JuaFontPath);
+            if (assets.textFont == null) Debug.LogWarning("[Bouncy UFO] 글꼴 에셋이 없습니다: " + UIKitBuilder.JuaFontPath + " (UI 공사 > 1 메뉴)");
             assets.fontLicense = AssetDatabase.LoadAssetAtPath<TextAsset>(FontPath + "Galmuri-OFL.txt");
             assets.extraFontLicenses = new[]
             {
@@ -230,12 +229,7 @@ namespace BouncyUFO.EditorTools
             assets.buildingTower = Sheet(BuildingSheet, 0, 1);
             assets.decoSprites = SheetRow(DecoSheet, 0, 6); // 바위·깃발·안테나·가로등·달 식물·작은 돔
             assets.earthSprite = FindSprite(EarthSheetPath, "Earth-Star_0");
-            assets.loadingBarFrame = FindSprite(UiSheetPath, "UI_3");
-            assets.loadingBarFill = FindSprite(UiSheetPath, "UI_4");
-            assets.loadingBarEmpty = FindSprite(UiSheetPath, "UI_5");
             assets.shardSprite = Sheet(CurrencySheet, 0, 4);
-            assets.joystickBase = FindSprite(UiSheetPath, "UI_0");
-            assets.joystickKnob = FindSprite(UiSheetPath, "UI_1");
             assets.starSprite = FindSprite(EarthSheetPath, "Earth-Star_2");
             // 캐릭터 시트: 줄마다 한 부품(r0 몸통, r1 뒷머리, r2 앞머리, r3 눈, r4 옷, r5 머리 장식)
             assets.charBody = Sheet(CharacterSheet, 0, 0);
@@ -245,8 +239,6 @@ namespace BouncyUFO.EditorTools
             assets.charOutfits = SheetRow(CharacterSheet, 4, 4);
             assets.charHeadwear = SheetRow(CharacterSheet, 5, 4);             // 여우 귀, 토끼 귀, 고글, 모자
             assets.charHeadwearUsesHairColor = new[] { true, true, false, false }; // 동물 귀는 머리색
-            if (assets.titleFont == null || assets.bodyFont == null || assets.textShader == null)
-                Debug.LogWarning("[Bouncy UFO] 폰트나 글자 셰이더를 찾지 못했습니다. Assets/Art/Fonts/Galmuri, " + TextShaderPath + " 확인");
             if (assets.strings == null) Debug.LogWarning("[Bouncy UFO] 번역표가 없습니다: " + StringsPath);
         }
 
@@ -1062,14 +1054,14 @@ namespace BouncyUFO.EditorTools
         /// <summary>
         /// 메뉴 [Bouncy UFO > UI 공사 > 5. 게임 물체 프리팹 만들기]: UFO·총알·몬스터 투사체·폭탄·상점 우주선·몬스터마다(운석·보스 포함) 프리팹을
         /// 없을 때만 만들고, 몬스터 데이터의 prefab 칸이 비어 있으면 연결한다. 그다음 Game 장면을 마지막으로 한 번 새로 만든다
-        /// (이후 Build All Scenes는 Game 장면도 지키고 데이터만 새로고침).
+        /// (이후 데이터 새로고침은 Game 장면도 지키고 데이터만 새로고침).
         /// </summary>
         [MenuItem("Bouncy UFO/UI 공사/5. 게임 물체 프리팹 만들기")]
         public static void BuildObjectsMenu()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             if (!EditorUtility.DisplayDialog("Bouncy UFO",
-                    "게임 물체(UFO·총알·투사체·폭탄·상점 우주선·몬스터마다)를 프리팹으로 만들고,\nGame 장면을 마지막으로 한 번 새로 만들어요(장면 안에서만 고친 건 사라져요).\n이후 Game 장면은 Build All Scenes가 다시 만들지 않아요.", "만들기", "취소"))
+                    "게임 물체(UFO·총알·투사체·폭탄·상점 우주선·몬스터마다)를 프리팹으로 만들고,\nGame 장면을 마지막으로 한 번 새로 만들어요(장면 안에서만 고친 건 사라져요).\n이후 데이터 새로고침은 Game 장면을 다시 만들지 않아요.", "만들기", "취소"))
                 return;
             GameConfig config = LoadOrCreateConfig();
             PlayArea.Init(config);

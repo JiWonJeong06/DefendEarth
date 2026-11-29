@@ -96,7 +96,7 @@ namespace BouncyUFO
         /// <summary>가운데 UFO를 누르면 통 튄다(창이 열렸거나 UI 버튼 위면 무시).</summary>
         private void OnPressed(Vector2 screen)
         {
-            if (lobbyUfo == null || UiLayer.Current != 0 || PixelButton.AnyAt(screen)) return;
+            if (lobbyUfo == null || UiLayer.Current != 0) return;
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
             var cam = PlayAreaCamera.Main != null ? PlayAreaCamera.Main.Camera : null;
             if (cam == null) return;
