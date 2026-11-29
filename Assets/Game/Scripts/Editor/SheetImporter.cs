@@ -52,6 +52,8 @@ namespace BouncyUFO.EditorTools
                         rect = new Rect(c * cw, h - (r + 1) * ch, cw, ch), // 텍스처는 아래가 0이라 줄을 뒤집는다
                         alignment = (int)SpriteAlignment.Center,
                         pivot = new Vector2(0.5f, 0.5f),
+                        // UI 시트(UI_16x16)는 9칸 늘리기(9-slice) 테두리 4픽셀: 버튼·창이 늘어나도 테두리 두께 그대로(11/29)
+                        border = name == "UI" ? new Vector4(4, 4, 4, 4) : Vector4.zero,
                     };
 #pragma warning disable 0618 // 칸 단위 자르기에는 이것이 가장 간단하다(Unity 6에서도 동작)
             importer.spritesheet = metas;

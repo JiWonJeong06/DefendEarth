@@ -46,7 +46,7 @@ namespace BouncyUFO
         private void Start()
         {
             StarField.Create(transform, 40); // 반짝이는 별 배경
-            ComboHud.Ensure(); // 점수 아래 콤보 숫자, COMBO UP!·BREAK
+            // 콤보·점수 등 HUD는 Canvas 프리팹 Game_HUD(GameHud, 11/29 4-1)
         }
 
         private void OnDestroy()

@@ -188,9 +188,15 @@ namespace BouncyUFO
             return id;
         }
 
+        /// <summary>층을 뺀다. 맨 위가 아니어도(창이 순서와 다르게 닫혀도) 그 층만 빠진다(11/29).</summary>
         public static void Pop(int id)
         {
-            if (stack.Count > 0 && stack.Peek() == id) stack.Pop();
+            if (stack.Count == 0) return;
+            if (stack.Peek() == id) { stack.Pop(); return; }
+            if (!stack.Contains(id)) return;
+            var keep = stack.ToArray(); // 위 → 아래
+            stack.Clear();
+            for (int i = keep.Length - 1; i >= 0; i--) if (keep[i] != id) stack.Push(keep[i]);
         }
 
         /// <summary>장면이 바뀌면 처음부터.</summary>

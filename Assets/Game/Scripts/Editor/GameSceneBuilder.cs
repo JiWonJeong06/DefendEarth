@@ -101,14 +101,15 @@ namespace BouncyUFO.EditorTools
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             if (!EditorUtility.DisplayDialog("Bouncy UFO",
-                    "5개 씬(Title, Lobby, Loading, Game, Result)을 새로 만들까요?\n있던 씬 파일은 덮어씁니다.", "새로 만들기", "취소"))
+                    "씬을 만들까요?\n- Game: 새로 만들어 덮어씁니다.\n- Title·Lobby·Loading·Result: Canvas UI가 이미 있으면 손본 화면은 그대로 두고 데이터(그림·설정)만 새로고침합니다.", "만들기", "취소"))
                 return;
 
-            BuildScene(SceneFlow.Title, BuildTitle);
-            BuildScene(SceneFlow.Lobby, BuildLobby);
-            BuildScene(SceneFlow.Loading, BuildLoading);
-            BuildScene(SceneFlow.Game, BuildGame);
-            BuildScene(SceneFlow.Result, BuildResult);
+            // 11/29 프리팹 UI 2단계: Canvas 화면이 들어간 장면은 사람이 손보는 장면이라 다시 만들지 않는다
+            BuildOrRefresh(SceneFlow.Title, BuildTitle);
+            BuildOrRefresh(SceneFlow.Lobby, BuildLobby);
+            BuildOrRefresh(SceneFlow.Loading, BuildLoading);
+            BuildScene(SceneFlow.Game, BuildGame, true); // 4단계 동안 Game 장면은 계속 새로 만들고, HUD 프리팹을 다시 넣는다(사용자 결정)
+            BuildOrRefresh(SceneFlow.Result, BuildResult);
             AppIconSetup.Apply(); // 앱 아이콘(도트 지구)
 
             EditorBuildSettings.scenes = SceneOrder.Select(n => new EditorBuildSettingsScene(SceneFolder + n + ".unity", true)).ToArray();
@@ -116,7 +117,36 @@ namespace BouncyUFO.EditorTools
             Debug.Log("[Bouncy UFO] 5개 씬을 만들고 빌드 목록에 넣었습니다. Title 씬에서 Play 하세요.");
         }
 
-        private static void BuildScene(string name, System.Action<GameConfig, TapInput> content)
+        /// <summary>
+        /// 장면에 Canvas UI(UICanvasCamera)가 이미 있으면 = 사람이 손보는 장면: 데이터(GameRoot 설정·GameAssets 그림)만 새로고침하고 없는 UI만 채운다.
+        /// 없으면 새로 만들고 화면 프리팹을 넣는다.
+        /// </summary>
+        private static void BuildOrRefresh(string name, System.Action<GameConfig, TapInput> content)
+        {
+            string path = SceneFolder + name + ".unity";
+            if (System.IO.File.Exists(path))
+            {
+                Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                if (Object.FindAnyObjectByType<UICanvasCamera>(FindObjectsInactive.Include) != null)
+                {
+                    GameConfig config = LoadOrCreateConfig();
+                    PlayArea.Init(config);
+                    spriteMat = AssetDatabase.LoadAssetAtPath<Material>(SpriteMaterialPath);
+                    var root = Object.FindAnyObjectByType<GameRoot>(FindObjectsInactive.Include);
+                    if (root != null) SetField(root, "config", config);
+                    var assets = Object.FindAnyObjectByType<GameAssets>(FindObjectsInactive.Include);
+                    if (assets != null) { FillAssets(assets); EditorUtility.SetDirty(assets); }
+                    UIScreensBuilder.InstallInOpenScene(name);
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    EditorSceneManager.SaveScene(scene);
+                    Debug.Log($"[Bouncy UFO] {name}: 손본 장면이라 데이터만 새로고침했어요.");
+                    return;
+                }
+            }
+            BuildScene(name, content, true);
+        }
+
+        private static void BuildScene(string name, System.Action<GameConfig, TapInput> content, bool installScreenUi = false)
         {
             GameConfig config = LoadOrCreateConfig();
             PlayArea.Init(config);
@@ -124,6 +154,7 @@ namespace BouncyUFO.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var input = CreateCommon(config);
             content(config, input);
+            if (installScreenUi) UIScreensBuilder.InstallInOpenScene(name);
             EditorSceneManager.SaveScene(scene, SceneFolder + name + ".unity");
         }
 
@@ -134,6 +165,16 @@ namespace BouncyUFO.EditorTools
             var root = rootGo.AddComponent<GameRoot>();
             SetField(root, "config", config);
             var assets = rootGo.AddComponent<GameAssets>();
+            FillAssets(assets);
+
+            // 카메라: 플레이 영역 전체가 보이게(정수 배율 도트)
+            CreateCamera(config);
+            return CreateBackgroundAndInput();
+        }
+
+        /// <summary>그림·글꼴·데이터 연결(모든 씬 공통). 손본 장면을 새로고침할 때도 이것만 다시 부른다.</summary>
+        private static void FillAssets(GameAssets assets)
+        {
             ReimportFolder(SheetPath); // 시트 자르기(SheetImporter)가 확실히 적용되게
             assets.sparkSprite = Sheet(EffectSheet, 0, 0);
             assets.pixelSprite = LoadSprite(ArtPath + "Pixel.png");
@@ -202,8 +243,10 @@ namespace BouncyUFO.EditorTools
             if (assets.titleFont == null || assets.bodyFont == null || assets.textShader == null)
                 Debug.LogWarning("[Bouncy UFO] 폰트나 글자 셰이더를 찾지 못했습니다. Assets/Art/Fonts/Galmuri, " + TextShaderPath + " 확인");
             if (assets.strings == null) Debug.LogWarning("[Bouncy UFO] 번역표가 없습니다: " + StringsPath);
+        }
 
-            // 카메라: 플레이 영역 전체가 보이게(정수 배율 도트)
+        private static void CreateCamera(GameConfig config)
+        {
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             camGo.transform.position = new Vector3(0f, 0f, -10f);
             var cam = camGo.AddComponent<Camera>();
@@ -221,7 +264,10 @@ namespace BouncyUFO.EditorTools
             var camData = camGo.GetComponent<UniversalAdditionalCameraData>();
             if (camData == null) camData = camGo.AddComponent<UniversalAdditionalCameraData>();
             camData.renderPostProcessing = true;
+        }
 
+        private static TapInput CreateBackgroundAndInput()
+        {
             // 플레이 영역 배경 (여백과 구분되는 남색)
             Sprite bgSprite = FindSprite(EarthSheetPath, "Earth-Star_9");
             var bg = CreateSprite("PlayAreaBackground", bgSprite, spriteMat, SortOrder.Background);
@@ -245,12 +291,10 @@ namespace BouncyUFO.EditorTools
             var session = GameObject.Find("GameRoot").AddComponent<GameSession>();
             new GameObject("Effects").AddComponent<Effects>();
 
-            // 지구 (화면 아래를 꽉 채우고 윗부분만 보이는 큰 지구, 스스로 돈다) + 체력 바
+            // 지구 (화면 아래를 꽉 채우고 윗부분만 보이는 큰 지구, 스스로 돈다). 체력 바는 Game_HUD(Canvas, 11/29 4-1)
             var earthGo = new GameObject("Earth");
             var earth = earthGo.AddComponent<Earth>();
             SetField(session, "earth", earth);
-            var bar = new GameObject("EarthHealthBar").AddComponent<EarthHealthBar>();
-            SetField(bar, "earth", earth);
 
             // UFO (좌우 이동 + 자동 발사·탄창·장전 + 통통 연출, 11/29)
             var ufo = new GameObject("UFO");
@@ -271,7 +315,7 @@ namespace BouncyUFO.EditorTools
             volume.isGlobal = true;
             volume.sharedProfile = LoadOrCreateBloomProfile();
             bloomGo.AddComponent<NeonBloom>();
-            new GameObject("MoveButtons").AddComponent<MoveButtons>(); // 아래 줄 양 끝 좌우 버튼
+            // 조이스틱·발사 버튼(MoveButtons)은 Game_HUD(Canvas, 11/29 4-1)
 
             // 몬스터 등장
             var spawner = new GameObject("MonsterSpawner").AddComponent<MonsterSpawner>();
@@ -283,11 +327,7 @@ namespace BouncyUFO.EditorTools
             SetField(waves, "warning", warning);
             SetField(waves, "gold", gold);
 
-            // 위쪽 표시: 골드·점수·웨이브, 보스 체력 바
-            var hud = new GameObject("TopHud").AddComponent<TopHud>();
-            SetField(hud, "waves", waves);
-            var bossBar = new GameObject("BossHealthBar").AddComponent<BossHealthBar>();
-            SetField(bossBar, "waves", waves);
+            // 위쪽 표시(골드·점수·라운드·콤보·보스 바)는 Game_HUD(Canvas, 11/29 4-1)
 
             // 판 안 성장: 경험치·레벨업 카드
             var levels = new GameObject("LevelSystem").AddComponent<LevelSystem>();
@@ -300,7 +340,7 @@ namespace BouncyUFO.EditorTools
             var tutorial = new GameObject("TutorialDirector").AddComponent<TutorialDirector>();
             SetField(tutorial, "ufo", controller);
             SetField(tutorial, "waves", waves);
-            new GameObject("PauseMenu").AddComponent<PauseMenu>();
+            // 일시정지(PauseMenu)는 Canvas 프리팹 Pause_UI(11/29 4-2)
         }
 
         /// <summary>

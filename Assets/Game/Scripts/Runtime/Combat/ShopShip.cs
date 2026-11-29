@@ -16,7 +16,7 @@ namespace BouncyUFO
         private const float TimerWidthPx = 30f;
 
         private UfoController ufo;
-        private ShopUI shop;
+        private UIShopPanel shop;
         private bool noTimeout;
         private Action onGone;
         private State state;
@@ -36,7 +36,7 @@ namespace BouncyUFO
         private GameConfig Config => PlayArea.Config;
         private float U(float px) => Config.PixelsToUnits(px);
 
-        public static ShopShip Spawn(Transform parent, UfoController ufo, ShopUI shop, bool noTimeout, Action onGone)
+        public static ShopShip Spawn(Transform parent, UfoController ufo, UIShopPanel shop, bool noTimeout, Action onGone)
         {
             var go = new GameObject("ShopShip");
             go.transform.SetParent(parent, false);

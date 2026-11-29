@@ -6,25 +6,31 @@ namespace BouncyUFO
     /// <summary>
     /// 타이틀: (11/29) 먼저 광과민성 발작 경고(HealthWarning)를 보여 주고, 넘기면 짧은 로고 연출(별 배경, UFO가 통통 튀어 들어오고 게임 제목) → "화면을 터치하세요".
     /// 연출 중에 탭하면 바로 끝 장면으로, 그다음 탭하면 로비로. (아트가 나오면 그림만 바꾼다)
+    /// 11/29 프리팹 UI 2단계: 글자·경고 화면은 Canvas 프리팹(Title_UI·HealthWarning_UI)에서 손으로 고치고, 여기선 view로 연결만 한다.
+    /// 별·지구·UFO(게임 그림)는 아직 코드가 만든다(5단계에서 프리팹으로).
     /// </summary>
     public sealed class TitleScreen : MonoBehaviour
     {
         private const float HopsEnd = 1.6f;
         private const float TitleEnd = 2.1f;
 
+        [Tooltip("장면의 Title_UI(메뉴 UI 공사 > 2가 연결)")]
+        [SerializeField] private TitleView view;
+
         private Transform ufo;
         private SquashStretch ufoSquash;
-        private TextMeshPro title;
-        private TextMeshPro subtitle;
-        private TextMeshPro touch;
+        private TMP_Text title;
+        private TMP_Text subtitle;
+        private TMP_Text touch;
+        private Vector3 titleScale = Vector3.one;
         private float startedAt;
         private bool skipped;
         private int lastHop = -1;
         private TapInput input;
-        private ConfirmPanel quitConfirm;
-        private NicknamePanel nicknamePanel;
+        private UIConfirmPanel quitConfirm;
+        private UINicknamePanel nicknamePanel;
         private bool leaving;
-        private HealthWarning warning;
+        private HealthWarningView warning;
         private int warningClosedFrame = -1;
 
         private GameConfig Config => PlayArea.Config;
@@ -45,40 +51,31 @@ namespace BouncyUFO
             ufoSquash = ufoSprite.gameObject.AddComponent<SquashStretch>();
             ufo = ufoRoot;
 
-            title = GameText.Create("Title", transform, GameText.Style.Title, SortOrder.Hud + 5, TextAlignmentOptions.Center, 0f, false, 2);
-            GameText.SetKey(title, "game.title");
-            title.color = new Color(0.65f, 0.95f, 1f);
-            title.transform.position = new Vector3(0f, U(70f), 0f);
+            if (view == null) view = FindAnyObjectByType<TitleView>(FindObjectsInactive.Include);
+            if (view == null) Debug.LogError("[Bouncy UFO] Title_UI가 장면에 없어요. 메뉴 Bouncy UFO > UI 공사 > 2를 눌러 주세요.");
+            title = view != null ? view.title : null;
+            subtitle = view != null ? view.subtitle : null;
+            touch = view != null ? view.touch : null;
+            if (title != null) titleScale = title.transform.localScale;
+            if (view != null && view.version != null) view.version.text = "v" + Application.version + " demo";
 
-            subtitle = GameText.Create("Subtitle", transform, GameText.Style.Body, SortOrder.Hud + 5);
-            GameText.SetKey(subtitle, "game.subtitle");
-            subtitle.color = new Color(1f, 0.85f, 0.45f);
-            subtitle.transform.position = new Vector3(0f, U(46f), 0f);
-
-            touch = GameText.Create("Touch", transform, GameText.Style.Body, SortOrder.Hud + 5);
-            GameText.SetKey(touch, "ui.touch_to_start");
-            touch.transform.position = new Vector3(0f, U(-70f), 0f);
-
-            var version = GameText.Create("Version", transform, GameText.Style.Body, SortOrder.Hud + 5, TextAlignmentOptions.MidlineRight, 170f);
-            GameText.SetPlain(version, "v" + Application.version + " demo");
-            version.color = new Color(1f, 1f, 1f, 0.4f);
-            version.transform.position = new Vector3(0f, PlayArea.Bottom + U(6f), 0f);
-
-            quitConfirm = ConfirmPanel.Create(transform, SortOrder.Overlay);
-            nicknamePanel = NicknamePanel.Create(transform, SortOrder.Overlay + 20);
+            quitConfirm = UIPanel.Find<UIConfirmPanel>(); // 11/29 3-1: Canvas 창(Confirm_UI·Nickname_UI)
+            nicknamePanel = UIPanel.Find<UINicknamePanel>();
 
             input = TapInput.Main;
             if (input != null) input.Released += OnReleased;
             startedAt = Time.time;
             Apply(0f);
             // 게임을 켤 때마다 광과민성 경고 먼저. 넘기면 그때부터 로고 연출 시작
-            warning = HealthWarning.Show(transform, () =>
-            {
-                warning = null;
-                warningClosedFrame = Time.frameCount;
-                startedAt = Time.time;
-                lastHop = -1;
-            });
+            warning = view != null ? view.warning : null;
+            if (warning != null)
+                warning.Show(() =>
+                {
+                    warning = null;
+                    warningClosedFrame = Time.frameCount;
+                    startedAt = Time.time;
+                    lastHop = -1;
+                });
         }
 
         private bool WarningShowing => warning != null || Time.frameCount == warningClosedFrame; // 경고를 넘긴 그 탭은 연출 건너뛰기로 치지 않는다
@@ -93,6 +90,7 @@ namespace BouncyUFO
             if (leaving || WarningShowing) return;
             if (quitConfirm != null && quitConfirm.IsOpen) return; // 확인 창의 버튼이 처리
             if (nicknamePanel != null && nicknamePanel.IsOpen) return; // 닉네임 창의 버튼이 처리
+            if (UIPanel.BlocksScreenTap) return; // 창 버튼을 뗀 그 터치
             if (!skipped && Time.time - startedAt < TitleEnd)
             {
                 skipped = true; // 연출 건너뛰기
@@ -107,7 +105,7 @@ namespace BouncyUFO
                 return;
             }
             // 튜토리얼은 했는데 닉네임이 없으면(예: 튜토리얼 직후 앱을 껐음) 여기서 정한다(취소 없음)
-            if (!Nickname.IsSet) { nicknamePanel.Ask(false, _ => GoLobby()); return; }
+            if (!Nickname.IsSet && nicknamePanel != null) { nicknamePanel.Ask(false, _ => GoLobby()); return; }
             GoLobby();
         }
 
@@ -127,7 +125,8 @@ namespace BouncyUFO
             // 안드로이드 뒤로 버튼(= Esc): "게임을 종료할까요?"
             if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (nicknamePanel.IsOpen) { /* 처음 닉네임은 꼭 정해야 해서 닫지 않는다 */ }
+                if (nicknamePanel != null && nicknamePanel.IsOpen) { /* 처음 닉네임은 꼭 정해야 해서 닫지 않는다 */ }
+                else if (quitConfirm == null) { }
                 else if (quitConfirm.IsOpen) quitConfirm.Close();
                 else quitConfirm.Ask("ui.quit_confirm", AppQuit.Now);
             }
@@ -158,16 +157,20 @@ namespace BouncyUFO
 
             // 2) 제목이 통 튀어나옴
             float titleK = Mathf.Clamp01((t - HopsEnd) / (TitleEnd - HopsEnd));
-            title.gameObject.SetActive(titleK > 0f);
-            subtitle.gameObject.SetActive(titleK >= 1f);
-            if (titleK > 0f)
+            if (title != null)
             {
-                float s = titleK < 1f ? Mathf.Lerp(0.3f, 1.15f, titleK) : 1f;
-                title.transform.localScale = Vector3.one * 2f * s;
+                title.gameObject.SetActive(titleK > 0f);
+                if (titleK > 0f)
+                {
+                    float s = titleK < 1f ? Mathf.Lerp(0.3f, 1.15f, titleK) : 1f;
+                    title.transform.localScale = titleScale * s; // 프리팹에서 정한 크기 기준
+                }
             }
+            if (subtitle != null) subtitle.gameObject.SetActive(titleK >= 1f);
 
             // 3) 터치하세요 깜빡임
             bool ready = t >= TitleEnd;
+            if (touch == null) return;
             touch.gameObject.SetActive(ready);
             if (ready) touch.alpha = 0.35f + 0.65f * Mathf.PingPong(Time.time * 1.2f, 1f);
         }
