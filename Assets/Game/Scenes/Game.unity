@@ -324,9 +324,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 567232256}
     m_Modifications:
+    - target: {fileID: 761842585518512966, guid: 3f7c09f4ab570514399b8f0cc80dec93, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1234627967739609826, guid: 3f7c09f4ab570514399b8f0cc80dec93, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 4606109198141698654, guid: 3f7c09f4ab570514399b8f0cc80dec93, type: 3}
       propertyPath: m_Name
       value: Pause_UI
+      objectReference: {fileID: 0}
+    - target: {fileID: 5294264466197690308, guid: 3f7c09f4ab570514399b8f0cc80dec93, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7239646641454193281, guid: 3f7c09f4ab570514399b8f0cc80dec93, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 7951152035904161087, guid: 3f7c09f4ab570514399b8f0cc80dec93, type: 3}
       propertyPath: m_Pivot.x
@@ -829,6 +845,14 @@ PrefabInstance:
     - target: {fileID: 2567441066004309468, guid: 2ff0f51d6e87405408a664df65a82d44, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6244471994548710234, guid: 2ff0f51d6e87405408a664df65a82d44, type: 3}
+      propertyPath: m_Camera
+      value: 
+      objectReference: {fileID: 1251089647}
+    - target: {fileID: 6244471994548710234, guid: 2ff0f51d6e87405408a664df65a82d44, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1509,7 +1533,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 10
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -1592,9 +1616,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 567232257}
     m_Modifications:
+    - target: {fileID: 1312472746947511556, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 3641507840
+      objectReference: {fileID: 0}
+    - target: {fileID: 1312472746947511556, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1675797807987919418, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2815190435948042840, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2834670967420352643, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4288277503
+      objectReference: {fileID: 0}
+    - target: {fileID: 2834670967420352643, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 3421359261214915881, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
       propertyPath: m_Name
       value: Game_HUD
+      objectReference: {fileID: 0}
+    - target: {fileID: 4379466581861044386, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4685065518404386489, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 3641507840
+      objectReference: {fileID: 0}
+    - target: {fileID: 4685065518404386489, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 5145515493989514592, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
       propertyPath: m_Pivot.x
@@ -1675,6 +1735,50 @@ PrefabInstance:
     - target: {fileID: 5145515493989514592, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5432222232445918794, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 3641507840
+      objectReference: {fileID: 0}
+    - target: {fileID: 5432222232445918794, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5442842618474859928, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294960780
+      objectReference: {fileID: 0}
+    - target: {fileID: 5442842618474859928, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5587477878669324599, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7101984155565384160, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4285785855
+      objectReference: {fileID: 0}
+    - target: {fileID: 7101984155565384160, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7725887639208145321, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294957503
+      objectReference: {fileID: 0}
+    - target: {fileID: 7725887639208145321, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 8262356175503117709, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 8468602839602616635, guid: b794ef636fc8ce6459496871c3d88681, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

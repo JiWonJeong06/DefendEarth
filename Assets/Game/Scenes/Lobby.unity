@@ -808,6 +808,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6244471994548710234, guid: 2ff0f51d6e87405408a664df65a82d44, type: 3}
+      propertyPath: m_Camera
+      value: 
+      objectReference: {fileID: 860406806}
+    - target: {fileID: 6244471994548710234, guid: 2ff0f51d6e87405408a664df65a82d44, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
       objectReference: {fileID: 0}
@@ -1117,7 +1121,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 12.0625
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
